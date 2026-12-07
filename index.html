@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3e63dd">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Haushaltsbuch mobil</title>
+<style>/* Haushaltsbuch mobil – ruhige Kartenansicht, eine Spalte, Daumen-Navigation unten */
+:root{
+  --bg:#f4f5f8; --surface:#fff; --surface-2:#f8f9fb; --surface-3:#eef0f5;
+  --text:#1b1f2a; --muted:#667085; --faint:#98a1b2; --line:#e3e6ec;
+  --accent:#3e63dd; --accent-2:#e8edfd; --pos:#12855f; --pos-bg:#e3f5ec; --neg:#c93a3a; --neg-bg:#fdecec;
+  --warn:#b26a00; --warn-bg:#fff4e0; --info-bg:#eef1f6;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.05);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0f1218; --surface:#171b23; --surface-2:#1c212b; --surface-3:#242a36;
+  --text:#e7eaf0; --muted:#9aa3b5; --faint:#6b7486; --line:#2a303c;
+  --accent:#7393ff; --accent-2:#1f2a4a; --pos:#3fcf98; --pos-bg:#12291f; --neg:#ff7b7b; --neg-bg:#2e1717;
+  --warn:#f2b35b; --warn-bg:#2d2213; --info-bg:#1f2430; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme=dark]{
+  --bg:#0f1218; --surface:#171b23; --surface-2:#1c212b; --surface-3:#242a36;
+  --text:#e7eaf0; --muted:#9aa3b5; --faint:#6b7486; --line:#2a303c;
+  --accent:#7393ff; --accent-2:#1f2a4a; --pos:#3fcf98; --pos-bg:#12291f; --neg:#ff7b7b; --neg-bg:#2e1717;
+  --warn:#f2b35b; --warn-bg:#2d2213; --info-bg:#1f2430; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 var(--font);-webkit-tap-highlight-color:transparent}
+body{overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--neg)}.pos{color:var(--pos)}.muted{color:var(--muted)}.faint{color:var(--faint)}
+.small{font-size:13px}.hidden{display:none!important}
+
+/* Start / Entsperren */
+.m-start{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:max(24px,env(safe-area-inset-top)) 22px 32px;max-width:460px;margin:0 auto}
+.m-logo{width:56px;height:56px;border-radius:16px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;letter-spacing:.02em}
+.m-start h1{font-size:28px;line-height:1.1;margin:4px 0 0}
+.m-start p{margin:0;color:var(--muted)}
+.m-step{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--muted)}
+.m-step b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent-2);color:var(--accent);display:grid;place-items:center;font-size:13px}
+.m-in{width:100%;height:50px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 14px;font-size:16px}
+.m-in:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.m-btn{height:50px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.m-btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.m-btn.sm{height:38px;border-radius:10px;font-size:14px;padding:0 12px}
+.m-btn.ghost{background:none;border-color:transparent;color:var(--accent)}
+.m-btn:focus-visible,.m-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.m-file{position:relative;overflow:hidden}.m-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.m-stand{border-radius:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);font-size:14px}
+.m-stand.alt{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.m-stand.rot{background:var(--neg-bg);border-color:transparent;color:var(--neg)}
+
+/* App-Rahmen */
+.m-app{max-width:560px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14px calc(86px + env(safe-area-inset-bottom))}
+.m-top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px}
+.m-top h2{font-size:20px;margin:0}
+.m-top .sp{flex:1}
+.m-ico{width:40px;height:40px;border-radius:12px;border:0;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.m-ico svg{width:20px;height:20px}
+.m-banner{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:10px;background:var(--info-bg);color:var(--muted)}
+.m-banner.alt{background:var(--warn-bg);color:var(--warn)}.m-banner.rot{background:var(--neg-bg);color:var(--neg)}
+.m-banner b{color:inherit}
+.m-card{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px}
+.m-hero .l{font-size:13px;color:var(--muted)}
+.m-hero .v{font-size:clamp(30px,9vw,38px);font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.m-hero .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13.5px;color:var(--muted)}
+.m-hero .row b{color:var(--text)}
+.m-h{font-size:13px;color:var(--muted);font-weight:600;margin:16px 4px 8px;display:flex;align-items:center;gap:8px}
+.m-h .sp{flex:1}
+
+/* Töpfe */
+.m-pots{display:flex;flex-direction:column;gap:8px}
+.m-pot{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;border:0;text-align:left;width:100%;cursor:pointer}
+.m-pot .dot{width:10px;height:10px;border-radius:50%;grid-row:1/3}
+.m-pot .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-pot .s{font-size:17px;font-weight:700;text-align:right}
+.m-pot .st{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-pot .st.bad{color:var(--neg)}.m-pot .st.warn{color:var(--warn)}
+.m-pot .p{font-size:12.5px;color:var(--muted);text-align:right}
+
+/* Buchungen */
+.m-search{display:flex;gap:8px;margin-bottom:8px}
+.m-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.m-chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.m-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.m-chip i{width:8px;height:8px;border-radius:50%}
+.m-day{font-size:12.5px;color:var(--faint);font-weight:600;margin:12px 4px 4px}
+.m-list{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.m-bk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:11px 14px;border-top:1px solid var(--line)}
+.m-bk:first-child{border-top:0}
+.m-bk .t{font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-bk .a{font-weight:650;text-align:right}
+.m-bk .sub{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;align-items:center}
+.m-bk .sub i{width:7px;height:7px;border-radius:50%;flex:none}
+.m-bk .tag{font-size:11px;font-weight:600;border-radius:99px;padding:1px 7px;background:var(--accent-2);color:var(--accent)}
+.m-bk .tag.ok{background:var(--pos-bg);color:var(--pos)}
+.m-bk .del{grid-row:1/3;grid-column:3;border:0;background:none;color:var(--faint);width:34px;height:34px;border-radius:10px;cursor:pointer}
+.m-bk.pend{grid-template-columns:minmax(0,1fr) auto 34px}
+.m-empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:14px}
+
+/* Erfassen */
+.m-seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-3);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.m-seg button{height:42px;border:0;border-radius:10px;background:none;font-weight:600;color:var(--muted);cursor:pointer}
+.m-seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.m-amt{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--line);padding:4px 2px 6px;margin-bottom:14px}
+.m-amt span{font-size:18px;color:var(--muted);font-weight:600}
+.m-amt input{border:0;background:none;font-size:40px;font-weight:700;width:100%;padding:0;outline:none}
+.m-amt:focus-within{border-color:var(--accent)}
+.m-f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.m-f>span{font-size:13px;color:var(--muted);font-weight:600}
+.m-f select.m-in{appearance:none;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2398a1b2' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:36px}
+.m-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-sugg{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+.m-err{color:var(--neg);font-size:13px;min-height:18px;margin:-6px 0 8px}
+
+/* Topf-Detail */
+.m-kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-kv div{background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.m-kv span{display:block;font-size:12.5px;color:var(--muted)}
+.m-kv b{font-size:17px}
+.m-spark{width:100%;height:70px;display:block;margin-top:10px}
+
+/* Navigation */
+.m-nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.m-tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--muted);padding:6px 0;border-radius:12px;cursor:pointer;position:relative}
+.m-tab svg{width:22px;height:22px}
+.m-tab.on{color:var(--accent)}
+.m-tab .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--neg);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.m-toasts{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:9}
+.m-toast{background:var(--text);color:var(--bg);border-radius:12px;padding:10px 14px;font-size:14px;max-width:90%;box-shadow:var(--shadow);animation:m-in .2s ease}
+@keyframes m-in{from{opacity:0;transform:translateY(8px)}}
+.m-bk .sub{grid-column:1/3}
+.m-bk.pend .del{grid-row:1/3;grid-column:3}
+
+/* Inneres Display (Fold aufgeklappt): Navigationsleiste links, zwei Spalten */
+.m-wide{display:grid;grid-template-columns:84px minmax(0,1fr);height:100vh;height:100dvh}
+.m-rail{display:flex;flex-direction:column;gap:6px;padding:max(14px,env(safe-area-inset-top)) 6px 14px;background:var(--surface);border-right:1px solid var(--line)}
+.m-rail .m-tab{padding:10px 0;font-size:12px}
+.m-wmain{display:flex;flex-direction:column;min-height:0}
+.m-wtop{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 16px 10px}
+.m-wtop>b{font-size:19px}
+.m-wtop .sp{flex:1}
+.m-standchip{font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-standchip.alt{background:var(--warn-bg);color:var(--warn);border-color:transparent}.m-standchip.rot{background:var(--neg-bg);color:var(--neg);border-color:transparent}
+.m-panes{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;padding:0 16px calc(12px + env(safe-area-inset-bottom))}
+.m-panes.eins{grid-template-columns:minmax(0,640px);justify-content:center}
+.m-pane{overflow-y:auto;min-height:0;padding:2px 2px 20px;scrollbar-width:thin}
+.m-ptitle{font-size:13px;font-weight:600;color:var(--muted);margin:4px 4px 8px}
+body.m-breit .m-pot.on{outline:2px solid var(--accent);outline-offset:-2px}
+body.m-breit .m-toasts{bottom:24px}
+.m-seg.m-seg3{grid-template-columns:repeat(3,1fr)}.m-seg3 button{font-size:13.5px;padding:0 4px}
+/* Frontbildschirm: sehr schmale Breiten kompakter */
+@media (max-width:380px){
+  .m-app{padding-left:10px;padding-right:10px}
+  .m-card{padding:12px 13px}
+  .m-amt input{font-size:34px}
+  .m-2{grid-template-columns:1fr}
+  .m-pot{padding:11px 12px;gap:3px 10px}
+  .m-tab{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="m-start"><div class="m-logo">HB</div><p>Haushaltsbuch wird geladen …</p></div></div>
+<div class="m-toasts" id="toasts"></div>
+<script>/* ===== Hilfsfunktionen ===== */
+'use strict';
+
+const U = (() => {
+  const pad = n => String(n).padStart(2, '0');
+
+  function fmt(n, dec = 2) {
+    if (n === null || n === undefined || isNaN(n)) return '–';
+    const neg = n < 0;
+    const s = Math.abs(n).toFixed(dec);
+    const [i, d] = s.split('.');
+    const grp = i.replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+    return (neg ? '-' : '') + grp + (d ? '.' + d : '');
+  }
+  const chf = (n, dec = 2) => 'CHF ' + fmt(n, dec);
+  const chf0 = n => 'CHF ' + fmt(Math.round(n), 0);
+
+  /** Einfache Rechnung auswerten: + − × ÷ und Klammern, z. B. «120+35.50», «3*12.50», «(100-20)/2», «1'200 - 15%»? (nur Grundrechenarten) */
+  function rechne(str) {
+    let s = String(str).replace(/CHF|Fr\.?/gi, '').replace(/['’\s]/g, '').replace(/[x×]/g, '*').replace(/[÷:]/g, '/').replace(/−/g, '-');
+    s = s.replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2');   // Dezimalkomma
+    if (!/^[-+*/().\d]+$/.test(s)) return NaN;
+    let i = 0;
+    const zahl = () => { const m = s.slice(i).match(/^\d+(?:\.\d+)?|^\.\d+/); if (!m) throw 0; i += m[0].length; return parseFloat(m[0]); };
+    const faktor = () => { if (s[i] === '-') { i++; return -faktor(); } if (s[i] === '+') { i++; return faktor(); } if (s[i] === '(') { i++; const v = summe(); if (s[i] !== ')') throw 0; i++; return v; } return zahl(); };
+    const produkt = () => { let v = faktor(); while (s[i] === '*' || s[i] === '/') { const op = s[i++], r = faktor(); v = op === '*' ? v * r : v / r; } return v; };
+    const summe = () => { let v = produkt(); while (s[i] === '+' || s[i] === '-') { const op = s[i++], r = produkt(); v = op === '+' ? v + r : v - r; } return v; };
+    try { const v = summe(); if (i !== s.length || !isFinite(v)) return NaN; return Math.round(v * 100) / 100; } catch { return NaN; }
+  }
+  /** enthält der Text eine Rechnung (Operator zwischen Zahlen)? */
+  const istRechnung = v => /[\d)]\s*[-+*/x×÷:]\s*[\d(.]/.test(String(v || '').replace(/^\s*[-+]/, ''));
+  function parseNum(v) {
+    if (typeof v === 'number') return v;
+    if (v === null || v === undefined) return NaN;
+    if (istRechnung(v)) return rechne(v);
+    let s = String(v).trim().replace(/CHF|Fr\.?|SFr\.?/gi, '').replace(/['’\s]/g, '');
+    if (s === '' || s === '-') return NaN;
+    if (/,\d{1,2}$/.test(s) && !/\./.test(s)) s = s.replace(',', '.');
+    s = s.replace(/,/g, '');
+    return Number(s);
+  }
+
+  const todayISO = () => { const d = new Date(); return iso(d); };
+  /* Bankwerktage: Mo–Fr ohne schweizweite Bankfeiertage (Neujahr, Berchtoldstag, Karfreitag, Ostermontag, Auffahrt, Pfingstmontag, 1. August, Weihnachten, Stephanstag) */
+  const ostern = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); };
+  const feiertagCache = {};
+  function feiertage(y) {
+    if (feiertagCache[y]) return feiertagCache[y];
+    const o = ostern(y), plus = n => { const x = new Date(o); x.setDate(x.getDate() + n); return iso(x); };
+    return (feiertagCache[y] = new Set([`${y}-01-01`, `${y}-01-02`, plus(-2), plus(1), plus(39), plus(50), `${y}-08-01`, `${y}-12-25`, `${y}-12-26`]));
+  }
+  const istWerktag = s => { const d = parseISO(s), wd = d.getDay(); return wd !== 0 && wd !== 6 && !feiertage(d.getFullYear()).has(s); };
+  /** Datum selbst, wenn Werktag – sonst der nächste Bankwerktag */
+  const naechsterWerktag = s => { let d = parseISO(s); for (let i = 0; i < 10 && !istWerktag(iso(d)); i++) d.setDate(d.getDate() + 1); return iso(d); };
+  const WOTAG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d || 1); };
+  const fmtDate = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
+  const monthKey = s => (s || "").slice(0, 7);
+  const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+  const fmtMonth = mk => { if (!mk) return ''; const [y, m] = mk.split('-'); return `${MONATE[+m - 1]} ${y}`; };
+  const fmtMonthShort = mk => { if (!mk) return ''; const [y, m] = mk.split('-'); return `${MON[+m - 1]} ${y.slice(2)}`; };
+  function addMonths(mk, n) {
+    let [y, m] = mk.split('-').map(Number);
+    m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; }
+    return `${y}-${pad(m)}`;
+  }
+  function monthDiff(a, b) { // b - a in months (NaN, wenn ein Monat fehlt)
+    if (!a || !b) return NaN;
+    const [ya, ma] = a.split('-').map(Number), [yb, mb] = b.split('-').map(Number);
+    return (yb - ya) * 12 + (mb - ma);
+  }
+  const lastDayOfMonth = mk => { const [y, m] = mk.split('-').map(Number); return `${mk}-${pad(new Date(y, m, 0).getDate())}`; };
+
+  /** Parse eines Datums aus Excel/Text → ISO */
+  function parseDateAny(v) {
+    if (v === null || v === undefined || v === '') return null;
+    if (v instanceof Date && !isNaN(v)) return iso(v);
+    if (typeof v === 'number' && v > 20000 && v < 80000) { // Excel-Serial
+      const d = new Date(Math.round((v - 25569) * 86400000));
+      return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+    }
+    const s = String(v).trim();
+    let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/);
+    if (m) { let y = +m[3]; if (y < 100) y += 2000; return `${y}-${pad(+m[2])}-${pad(+m[1])}`; }
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+    return null;
+  }
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = (p = '') => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const round2 = n => Math.round(n * 100) / 100;
+  const sum = (arr, f = x => x) => arr.reduce((a, x) => a + f(x), 0);
+  const norm = s => String(s || '').trim().toLowerCase();
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+  const PALETTE = ['#4f7cff', '#13a89e', '#f29d38', '#e0577b', '#8b6cf0', '#2fa4d8', '#7fb446', '#d9822b', '#c759b8', '#5c8a99', '#b8963e', '#6b7a8f'];
+
+  return { fmt, chf, chf0, parseNum, rechne, istRechnung, todayISO, istWerktag, naechsterWerktag, WOTAG, iso, parseISO, fmtDate, monthKey, fmtMonth, fmtMonthShort, MONATE, MON,
+    addMonths, monthDiff, lastDayOfMonth, parseDateAny, esc, uid, round2, sum, norm, mulberry32, debounce, PALETTE };
+})();
+
+
+/* ===== Testdaten-Generator (erfundene Werte) ===== */
+'use strict';
+
+const Demo = (() => {
+  const UU = (typeof U !== 'undefined') ? U : require('./util.js');
+
+  function create(today = UU.todayISO()) {
+    const rnd = UU.mulberry32(42);
+    const r = (a, b) => a + rnd() * (b - a);
+    const pick = arr => arr[Math.floor(rnd() * arr.length)];
+    let n = 0; const id = p => p + (++n).toString(36);
+
+    const T = (name, typ = 'rueckstellung') => ({ id: id('t'), name, typ, farbe: null, archiviert: false, notiz: '' });
+    const toepfe = [
+      T('Nebenkosten'), T('Versicherungen'), T('Gesundheit'), T('Steuern'), T('Hypothekarzins'),
+      T('Freizeit'), T('Kommunikation & Multimedia'), T('Auto & Velo'), T('Nebenjob-Überschuss'),
+      T('Ausgleich Minuskonten', 'verrechnung')];
+    toepfe.forEach((t, i) => t.farbe = UU.PALETTE[i % UU.PALETTE.length]);
+    const [tNK, tVS, tGE, tST, tHY, tFZ, tKM, tAU, tNJ, tAG] = toepfe;
+
+    const extern = ['Lohnkonto', 'Haushalt', 'Sackgeld A', 'Sackgeld B', 'Sparen', 'Liegenschaft', 'Ferien']
+      .map(name => ({ id: id('x'), name, archiviert: false }));
+    const xSparen = extern[4], xSackB = extern[3];
+
+    const kategorien = [];
+    const K = (name, topf) => { const k = { id: id('k'), name, topfId: topf.id }; kategorien.push(k); return k; };
+
+    // Positionsdefinition: [Kategorie, Topf, Betrag, Intervall, Start, Detail(e), Zusatz, Art]
+    const defs = [
+      ['Strom', tNK, 260, 3, '2024-02', 'EW Musterstadt', '', 'var'],
+      ['Wasser & Abwasser', tNK, 340, 6, '2024-03', 'Gemeinde Musterdorf', '', 'var'],
+      ['Heizung', tNK, 520, 3, '2024-01', 'Fernwärme AG', '', 'var'],
+      ['Hausrat & Privathaftpflicht', tVS, 520, 12, '2024-01', 'Mobiliar', 'Police 1-23.456.789', 'fix'],
+      ['Gebäudeversicherung', tVS, 410, 12, '2024-03', 'Gebäudeversicherung', 'Police GV-778812', 'fix'],
+      ['Rechtsschutz', tVS, 310, 12, '2024-06', 'AXA-ARAG', 'Police 55.120.334', 'fix'],
+      ['Lebensversicherung', tVS, 480, 3, '2024-01', 'Swiss Life', 'Police L-4471-02', 'fix'],
+      ['Selbstbehalt & Franchise', tGE, 120, 1, '2024-01', null, '', 'irr'],
+      ['Zahnarzt', tGE, 380, 12, '2024-09', 'Zahnarzt Dr. Muster', '', 'var'],
+      ['Optiker', tGE, 650, 24, '2025-04', 'Brillenhaus', '', 'var'],
+      ['Kantons- & Gemeindesteuern', tST, 2250, 3, '2024-03', 'Steueramt', 'Rate', 'fix'],
+      ['Direkte Bundessteuer', tST, 1600, 12, '2024-03', 'Direkte Bundessteuer', '', 'fix'],
+      ['Hypothekarzins', tHY, 1240, 3, '2024-03', 'Hypothek Bank', 'Festhypothek 10 J.', 'fix'],
+      ['Hobbies & Vereine', tFZ, 420, 12, '2024-02', 'Turnverein', 'Jahresbeitrag', 'fix'],
+      ['Mitgliederbeitrag MC', tFZ, 190, 12, '2024-04', 'Motorradclub', 'Jahresbeitrag', 'fix'],
+      ['Freizeit diverses', tFZ, 90, 1, '2024-01', null, '', 'irr'],
+      ['Mobile', tKM, 58, 1, '2024-01', 'Wingo', '', 'fix'],
+      ['Internet & TV', tKM, 99, 1, '2024-01', 'Swisscom', 'blue Internet + TV', 'fix'],
+      ['Streaming', tKM, 20.9, 1, '2024-01', 'Netflix', '', 'fix'],
+      ['Streaming', tKM, 13.9, 1, '2024-01', 'DisneyPlus', '', 'fix'],
+      ['Software & Abos', tKM, 99, 12, '2024-11', 'Microsoft 365', 'Family', 'fix'],
+      ['Serafe', tKM, 335, 12, '2024-01', 'Serafe', '', 'fix'],
+      ['Autoversicherung', tAU, 1080, 12, '2024-05', 'Mobiliar', 'Police 8-55.102.441', 'fix'],
+      ['Verkehrssteuer', tAU, 460, 12, '2024-02', 'Strassenverkehrsamt', '', 'fix'],
+      ['Vignette', tAU, 40, 12, '2024-12', 'Vignette', '', 'fix'],
+      ['Service & Unterhalt', tAU, 1400, 12, '2024-12', 'Garage Muster', '', 'spread'],
+      ['Velo Service', tAU, 140, 12, '2024-04', 'Velo Service', '', 'var'],
+    ];
+    const katByName = {};
+    defs.forEach(d => { if (!katByName[d[0]]) katByName[d[0]] = K(d[0], d[1]); });
+    const kAnsch = K('Anschaffungen', tNJ);
+    const kNJ = K('Nebenjob', tNJ);
+    const kAusgl = K('Ausgleich Sackgeldkonto', tAG);
+
+    const mkPos = d => ({ id: id('p'), kategorieId: katByName[d[0]].id, topfId: d[1].id, bezeichnung: d[0] === 'Streaming' ? d[5] : d[0],
+      betrag: d[2], intervall: d[3], start: d[4] });
+    const pos2026 = defs.map(mkPos);
+    pos2026.forEach(p => { p.gruppe = 'rueckstellung'; p.konto = { art: 'topf', id: p.topfId }; if (p.bezeichnung === 'Service & Unterhalt') p.verteilt = true; });
+    // Einkommen, monatliche Auslagen (externe Konten), Schulden/Leasing
+    const [xLohn, xHaus, xSackA, , , xLieg, xFer] = extern;
+    const KX = name => { const k = { id: id('k'), name, topfId: null }; kategorien.push(k); return k; };
+    const P = (gruppe, name, konto, betrag, intervall = 1, start = '2024-01', bar = 0) => ({ id: id('p'), gruppe, kategorieId: KX(name).id, topfId: null,
+      konto: { art: 'extern', id: konto.id }, bezeichnung: name, betrag, intervall, start, bar });
+    pos2026.push(
+      P('einkommen', 'Lohn netto', xLohn, 7250), P('einkommen', '13. Monatslohn', xLohn, 7250, 12, '2024-12'),       P('einkommen', 'Nebenjob (Fixanteil)', xLohn, 250), P('einkommen', 'Familienzulagen', xLohn, 430), { ...P('einkommen', 'Lohnanteile', xLohn, 6000, 12, '2024-01'), unregelmaessig: true },
+      P('monatlich', 'Haushalt', xHaus, 1300, 1, '2024-01', 400), P('monatlich', 'Sackgeld A', xSackA, 350, 1, '2024-01', 100), P('monatlich', 'Sackgeld B', xSackB, 350, 1, '2024-01', 100),
+      P('monatlich', 'Krankenkasse Prämien', xLohn, 920), P('monatlich', 'Liegenschaft', xLieg, 600), { ...P('monatlich', 'Ferien', xFer, 450), flexibel: true, sonder: [{ quelle: '13. Monatslohn', betrag: 1500 }, { quelle: 'Lohnanteile', betrag: 1500 }] },
+      { ...P('monatlich', 'Sparen', xSparen, 600), flexibel: true, sonder: [{ quelle: '13. Monatslohn', betrag: 2400 }], rest: ['monatlich', '13. Monatslohn'] },
+      P('schulden', 'Autoleasing', xLohn, 389), P('schulden', 'Privatdarlehen', xLohn, 200));
+    const korr2024 = { 'Lohn netto': 7000, '13. Monatslohn': 7000, 'Haushalt': 1200, 'Krankenkasse Prämien': 860, 'Sparen': 500 };
+    const pos2024 = pos2026.map(p => ({ ...p, id: id('p'), betrag: korr2024[p.bezeichnung] ?? UU.round2(p.betrag * (['Hypothekarzins', 'Serafe', 'Streaming', 'Kantons- & Gemeindesteuern'].includes(kategorien.find(k => k.id === p.kategorieId).name) ? 0.93 : 1)) }));
+    const kSmart = K('Smartphone-Ersatz', tKM);
+    const smart = { id: id('p'), gruppe: 'rueckstellung', kategorieId: kSmart.id, topfId: tKM.id, konto: { art: 'topf', id: tKM.id }, bezeichnung: 'Smartphone-Ersatz', betrag: 900, intervall: 24, start: '2027-09', flexibel: true, klasse: 'wunsch', sonder: [{ quelle: 'Lohnanteile', betrag: 450 }] };
+    const NT = { 'Haushalt': { 100: 2, 50: 3, 20: 2, 10: 1 }, 'Sackgeld A': { 50: 1, 20: 2, 10: 1 }, 'Sackgeld B': { 20: 5 } };
+    [pos2026, pos2024].forEach(ps => ps.forEach(p => { if (NT[p.bezeichnung]) p.barNoten = { ...NT[p.bezeichnung] }; }));
+    pos2026.push(smart, { id: id('p'), gruppe: 'rueckstellung', kategorieId: K('Reserve flexibel', tNJ).id, topfId: tNJ.id, konto: { art: 'topf', id: tNJ.id }, bezeichnung: 'Reserve flexibel', betrag: 0, intervall: 1, start: '2026-01', flexibel: true, klasse: 'sparen', sonder: [], rest: ['Lohnanteile'] });
+    const budgets = [
+      { id: id('b'), name: 'Budget 2024', status: 'aktiv', gueltigAb: '2024-01-01', notiz: 'Ausgangslage', positionen: pos2024 },
+      { id: id('b'), name: 'Budget 2026', status: 'aktiv', gueltigAb: '2026-01-01', notiz: 'Anpassung Hypothek & Steuern', positionen: pos2026 },
+      { id: id('b'), name: 'Variante 2027 – Hypothek verlängert', status: 'entwurf', gueltigAb: '2027-01-01', notiz: 'Tieferer Zins nach Verlängerung',
+        positionen: pos2026.map(p => ({ ...p, id: id('p'), betrag: p.bezeichnung === 'Hypothekarzins' ? 1080 : p.betrag })) },
+      { id: id('b'), name: 'Variante 2027 – Zweitwagen & 90 %-Pensum', status: 'entwurf', gueltigAb: '2027-01-01', notiz: 'Zusätzliches Auto, Pensum reduziert',
+        positionen: [...pos2026.map(p => ({ ...p, id: id('p'), betrag: p.bezeichnung === 'Autoversicherung' ? 1800 : p.bezeichnung === 'Service & Unterhalt' ? 1200 : p.bezeichnung === 'Sparen' ? 600 : p.bezeichnung === 'Lohn netto' ? 6600 : p.bezeichnung === '13. Monatslohn' ? 6600 : p.betrag })),
+          { ...pos2026.find(p => p.bezeichnung === 'Autoleasing'), id: id('p'), bezeichnung: 'Leasing Zweitwagen', betrag: 329 }] },
+    ];
+
+    // Wiederkehrende Zahlungen (Serien) – entstehen in der Praxis beim Erfassen
+    const serien = [];
+    const serieOf = {};
+    defs.forEach((d, i) => {
+      if (d[7] === 'irr' || d[7] === 'var' || d[7] === 'spread') return;   // variable Rechnungen: per Mustererkennung finden
+      const p = pos2026[i];
+      const sr = { id: id('s'), name: p.bezeichnung, kategorieId: p.kategorieId, topfId: p.topfId, detail: d[5], zusatz: d[6] === 'Rate' ? '' : d[6],
+        betrag: d[0] === 'Hausrat & Privathaftpflicht' ? 545 : p.betrag, intervall: p.intervall, start: p.start, aktiv: true };
+      serien.push(sr); serieOf[i] = sr.id;
+    });
+    const kZeit = K('Zeitung & Zeitschriften', tFZ);
+    const sSpot = { id: id('s'), name: 'Spotify', kategorieId: katByName['Streaming'].id, topfId: tKM.id, detail: 'Spotify', zusatz: 'Family', betrag: 12.95, intervall: 1, start: '2026-06', aktiv: true };
+    const sZeit = { id: id('s'), name: 'Tageszeitung', kategorieId: kZeit.id, topfId: tFZ.id, detail: 'Tageszeitung Abo', zusatz: 'Abo-Nr. 4471-883', betrag: 389, intervall: 12, start: '2026-02', aktiv: true };
+    const sPneu = { id: id('s'), name: 'Pneuwechsel', kategorieId: katByName['Service & Unterhalt'].id, topfId: tAU.id, detail: 'Reifen Center', zusatz: 'Rädertausch Sommer/Winter', betrag: 120, intervall: 6, start: '2024-04', aktiv: true, posten: 'Service & Unterhalt' };
+    serien.push(sSpot, sZeit, sPneu);
+
+    const buchungen = [];
+    const B = (datum, topf, betrag, typ, kat, detail, zusatz = '', extra = {}) => {
+      if (datum > today) return null;
+      const b = { id: id('e'), datum, topfId: topf.id, betrag: UU.round2(betrag), typ, kategorieId: kat ? kat.id : null, detail: detail || '', zusatz: zusatz || '', ...extra };
+      buchungen.push(b); return b;
+    };
+    const startSaldo = [600, 900, 500, 2400, 1300, 300, 60, 900, 0, 0];
+    toepfe.forEach((t, i) => { if (startSaldo[i]) B('2024-01-01', t, startSaldo[i], 'einlage', null, 'Anfangssaldo'); });
+
+    const dayOf = {}; defs.forEach((d, i) => dayOf[i] = 3 + Math.floor(rnd() * 24));
+    const curMonth = UU.monthKey(today);
+    const freizeit = ['Kino', 'Konzert', 'Ausflug', 'Minigolf', 'Hallenbad', 'Eintritt Museum'];
+    const gesund = ['Krankenkasse Selbstbehalt', 'Apotheke', 'Hausarzt', 'Physiotherapie'];
+
+    for (let mk = '2024-01'; mk <= curMonth; mk = UU.addMonths(mk, 1)) {
+      const budget = mk >= '2026-01' ? budgets[1] : budgets[0];
+      const dd = d => `${mk}-${String(Math.min(d, 28)).padStart(2, '0')}`;
+      // Monatseinlagen am 25.
+      toepfe.slice(0, 8).forEach(t => {
+        const c = budget.positionen.filter(p => p.topfId === t.id).reduce((a, p) => a + p.betrag / p.intervall, 0);
+        B(dd(25), t, Math.ceil(c / 10) * 10, 'einlage', null, 'Lohn');
+      });
+      defs.forEach((d, i) => {
+        const p = budget.positionen[i];
+        if (d[7] === 'spread') {   // Teilzahlungen übers Jahr verteilt, ohne festes Datum
+          const kat = katByName[d[0]];
+          if (UU.monthDiff(sPneu.start, mk) % 6 === 0) B(dd(14), d[1], -120, 'ausgabe', kat, 'Reifen Center', sPneu.zusatz, { serieId: sPneu.id, posten: d[0] });
+          if (rnd() < 0.4) B(dd(Math.floor(r(2, 28))), d[1], -r(45, 420), 'ausgabe', kat, pick(['Garage Muster', 'Waschanlage', 'Autozubehör', 'Garage Muster – Service', 'Parkhaus Jahreskarte']), '', { posten: d[0] });
+          return;
+        }
+        const diff = UU.monthDiff(p.start, mk);
+        if (diff < 0 || diff % p.intervall !== 0) return;
+        const kat = katByName[d[0]];
+        if (d[7] === 'irr') {
+          const cnt = Math.floor(r(0, 3.2));
+          for (let j = 0; j < cnt; j++) {
+            const det = d[0].startsWith('Gesund') || d[1] === tGE ? pick(gesund) : pick(freizeit);
+            B(dd(Math.floor(r(2, 28))), d[1], -r(15, d[1] === tGE ? 190 : 75), 'ausgabe', kat, det);
+          }
+          return;
+        }
+        let amt = d[7] === 'var' ? p.betrag * r(0.88, 1.1) : p.betrag;
+        if (d[0] === 'Hausrat & Privathaftpflicht' && mk >= '2026-01') amt = 545;
+        let zus = d[6];
+        if (d[0] === 'Vignette') zus = 'Vignette ' + (+mk.slice(0, 4) + 1);
+        B(dd(dayOf[i]), d[1], -amt, 'ausgabe', kat, d[5], zus, { serieId: serieOf[i] });
+      });
+      if (mk >= sSpot.start) B(dd(9), tKM, -sSpot.betrag, 'ausgabe', katByName['Streaming'], 'Spotify', 'Family', { serieId: sSpot.id });
+      if (mk === '2026-02') B(dd(11), tFZ, -sZeit.betrag, 'ausgabe', kZeit, 'Tageszeitung Abo', sZeit.zusatz, { serieId: sZeit.id });
+      // Nebenjob
+      const h = Math.round(r(4, 18) * 2) / 2;
+      { const diff = UU.round2(h * 32 - 250); B(dd(28), tNJ, diff, diff >= 0 ? 'einlage' : 'ausgabe', kNJ, 'Nebenjob Musterfirma', `${UU.fmt(h, 1)} h à CHF 32.00 · netto ${UU.fmt(h * 32)} · fix 250.00`); }
+      if (UU.monthDiff('2024-01', mk) % 7 === 3) B(dd(12), tNJ, -r(150, 380), 'ausgabe', kAnsch, pick(['Kamera-Objektiv', 'Werkzeug', 'Velo-Zubehör', 'Gartenmöbel']));
+    }
+
+    B('2026-05-20', tKM, 300, 'einlage', null, 'Lohnanteile: Smartphone-Ersatz', 'Sondereingang', { sonderQuelle: 'Lohnanteile' });
+    // Ausgleich Minuskonten (Verrechnungskonto)
+    B('2025-08-29', tAG, -85, 'ausgabe', kAusgl, 'Sackgeld B überzogen', 'Ausgleich Bank');
+    B('2025-09-25', tAG, 85, 'einlage', kAusgl, 'Sackgeld B Rückzahlung');
+
+
+    // Vorschüsse
+    const vorschuesse = [];
+    const V = (datum, von, an, betrag, text, rueck = []) => {
+      const v = { id: id('v'), datum, von, an, betrag, text, rueckzahlungen: [] };
+      vorschuesse.push(v);
+      const link = id('l');
+      if (von.art === 'topf') B(datum, toepfe.find(t => t.id === von.id), -betrag, 'vorschuss', null, 'Vorschuss: ' + text, '', { vorschussId: v.id, linkId: link });
+      if (an.art === 'topf') B(datum, toepfe.find(t => t.id === an.id), betrag, 'vorschuss', null, 'Vorschuss: ' + text, '', { vorschussId: v.id, linkId: link });
+      rueck.forEach(([d, b]) => {
+        const l2 = id('l');
+        v.rueckzahlungen.push({ datum: d, betrag: b, linkId: l2 });
+        if (an.art === 'topf') B(d, toepfe.find(t => t.id === an.id), -b, 'rueckzahlung', null, 'Rückzahlung: ' + text, '', { vorschussId: v.id, linkId: l2 });
+        if (von.art === 'topf') B(d, toepfe.find(t => t.id === von.id), b, 'rueckzahlung', null, 'Rückzahlung: ' + text, '', { vorschussId: v.id, linkId: l2 });
+      });
+    };
+    V('2026-03-12', { art: 'extern', id: xSparen.id }, { art: 'topf', id: tST.id }, 1500, 'Engpass Steuerrate März', [['2026-07-10', 600]]);
+    V('2026-10-20', { art: 'topf', id: tST.id }, { art: 'extern', id: xSackB.id }, 120, 'Sackgeldkonto B überzogen');
+    V('2026-10-30', { art: 'topf', id: tAG.id }, { art: 'extern', id: extern[2].id }, 380, 'Sackgeld A überzogen');
+    vorschuesse[vorschuesse.length - 1].sistieren = true;
+    vorschuesse.push({ id: id('v'), datum: '2025-12-31', von: { art: 'extern', id: xSparen.id }, an: { art: 'topf', id: tHY.id }, betrag: 800, text: 'Alte Schuld aus Excel übernommen', rueckzahlungen: [], bestehend: true });
+
+    buchungen.sort((a, b) => a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0);
+    const stichtag = UU.addMonths(curMonth, -1);
+    const bankDatum = UU.lastDayOfMonth(stichtag);
+    const bank = UU.round2(buchungen.filter(b => b.datum <= bankDatum).reduce((a, b) => a + b.betrag, 0));
+
+    return {
+      format: 'haushaltsbuch', version: 1, erstellt: today, demo: true,
+      settings: { theme: 'auto', backupKeep: 30, bank: { betrag: bank, datum: bankDatum }, kontoName: 'Zahlungen & Rückstellungen', lohnkonto: xLohn.id, bargeldQuelle: xLohn.id, rundung: 10,
+        nebenjobs: [{ id: 'nj1', name: 'Musterfirma', ansatz: 32, posten: 'Nebenjob (Fixanteil)', fix: 250, zielTopf: tNJ.id }] },
+      toepfe, extern, kategorien, budgets, buchungen, vorschuesse, serien, sonderzahlungen: [], aufgaben: [], aufgabenErledigt: {},
+      notizen: [
+        { id: 'n1', monat: curMonth, status: 'todo', titel: 'Rückerstattung Zahnarzt noch nicht verbucht', text: 'Abrechnung Krankenkasse abwarten, dann als Einlage Gesundheit buchen.', bezug: { art: 'topf', id: tGE.id }, erstellt: today },
+        { id: 'n2', monat: curMonth, status: 'info', titel: 'Ab Januar neue Prämie Krankenkasse', text: '', bezug: null, erstellt: today },
+        { id: 'n3', monat: UU.addMonths(curMonth, -1), status: 'klaeren', titel: 'Doppelte Abbuchung Swisscom?', text: 'Im Oktober zweimal belastet – mit Bankauszug vergleichen.', bezug: null, erstellt: today },
+        { id: 'n4', monat: curMonth, status: 'warten', titel: 'Schlussabrechnung Nebenkosten', text: '', bezug: null, erstellt: today },
+        { id: 'n5', monat: UU.addMonths(curMonth, 1), ab: UU.addMonths(curMonth, 1) + '-15', status: 'todo', titel: 'Steuerrate Dezember prüfen', text: '', bezug: null, erstellt: today },
+      ],
+      eingaenge: [{ id: 'eg1', datum: '2026-05-20', quelle: 'Lohnanteile', betrag: 1800, verteilung: [
+        { posKey: pos2026.find(p => p.bezeichnung === 'Ferien').kategorieId + '|ferien', art: 'extern', id: xFer.id, betrag: 1500 },
+        { posKey: kSmart.id + '|smartphone-ersatz', art: 'topf', id: tKM.id, betrag: 300 }] }],
+    };
+  }
+
+  function empty() {
+    return {
+      format: 'haushaltsbuch', version: 1, erstellt: UU.todayISO(),
+      settings: { theme: 'auto', backupKeep: 15, bank: { betrag: null, datum: null }, kontoName: 'Zahlungen & Rückstellungen', lohnkonto: null, bargeldQuelle: null, rundung: 10, nebenjobs: [] },
+      toepfe: [], extern: [], kategorien: [], budgets: [], buchungen: [], vorschuesse: [], serien: [], sonderzahlungen: [], eingaenge: [], aufgaben: [], aufgabenErledigt: {}, notizen: [],
+    };
+  }
+  return { create, empty };
+})();
+
+
+/* ===== Berechnungen: Salden, Budget, Prognose, Hinweise ===== */
+'use strict';
+
+const Calc = (() => {
+  const UU = (typeof U !== 'undefined') ? U : require('./util.js');
+
+  const topfById = (d, id) => d.toepfe.find(t => t.id === id);
+  const katById = (d, id) => d.kategorien.find(k => k.id === id);
+  const externById = (d, id) => d.extern.find(x => x.id === id);
+  const partyName = (d, p) => !p ? '?' : p.art === 'topf' ? (topfById(d, p.id)?.name || '?') : (externById(d, p.id)?.name || '?');
+
+  function balances(d, upTo = UU.todayISO()) {
+    const m = {}; d.toepfe.forEach(t => m[t.id] = 0);
+    for (const b of d.buchungen) if (b.datum <= upTo && m[b.topfId] !== undefined) m[b.topfId] += b.betrag;
+    for (const k in m) m[k] = UU.round2(m[k]);
+    return m;
+  }
+
+  /** Monatsend-Salden für eine Liste von Monaten (Topf oder alle) */
+  function monthEndSeries(d, topfIds, months) {
+    const set = new Set(topfIds);
+    const ends = months.map(mk => UU.lastDayOfMonth(mk));
+    const res = new Array(months.length).fill(0);
+    for (const b of d.buchungen) {
+      if (!set.has(b.topfId)) continue;
+      for (let i = 0; i < ends.length; i++) if (b.datum <= ends[i]) res[i] += b.betrag;
+    }
+    return res.map(UU.round2);
+  }
+
+  const vorschussOffen = v => UU.round2(v.betrag - UU.sum(v.rueckzahlungen || [], r => r.betrag));
+  function topfVorschuesse(d, topfId) {
+    let ford = 0, schuld = 0; const list = [];
+    for (const v of d.vorschuesse) {
+      const o = vorschussOffen(v); if (o <= 0.004) continue;
+      if (v.von.art === 'topf' && v.von.id === topfId) { ford += o; list.push({ v, art: 'forderung', offen: o, gegen: partyName(d, v.an) }); }
+      if (v.an.art === 'topf' && v.an.id === topfId) { schuld += o; list.push({ v, art: 'schuld', offen: o, gegen: partyName(d, v.von) }); }
+    }
+    return { ford: UU.round2(ford), schuld: UU.round2(schuld), list };
+  }
+
+  /* ---- Budget ---- */
+  function activeBudget(d, dateISO = UU.todayISO()) {
+    return d.budgets.filter(b => b.status === 'aktiv' && b.gueltigAb && b.gueltigAb <= dateISO)
+      .sort((a, b) => a.gueltigAb < b.gueltigAb ? 1 : -1)[0] || null;
+  }
+  function budgetForMonth(d, mk, variante) {
+    if (variante && variante.gueltigAb && mk >= UU.monthKey(variante.gueltigAb)) return variante;
+    return activeBudget(d, UU.lastDayOfMonth(mk));
+  }
+  const isDue = (p, mk) => { const df = UU.monthDiff(p.start, mk); return df >= 0 && df % (p.intervall || 1) === 0; };
+  const jahresBetrag = p => p.unregelmaessig ? p.betrag : p.betrag * 12 / (p.intervall || 1);
+  const sonderJahr = p => Math.min(jahresBetrag(p), UU.sum(p.sonder || [], x => +x.betrag || 0));
+  const monatlichFinanziert = p => Math.max(0, jahresBetrag(p) - sonderJahr(p)) / 12;
+  /** «Verteilt»: Teilzahlungen übers Jahr, kein fixes Fälligkeitsdatum */
+  const istVerteilt = p => !!p.verteilt && (p.intervall || 1) > 1 && !p.unregelmaessig;
+  /** Budget-Soll einer Position in einem Monat (verteilt → Jahresbetrag / 12) */
+  const sollImMonat = (p, mk) => istVerteilt(p) ? jahresBetrag(p) / 12 : isDue(p, mk) ? p.betrag : 0;
+  const contribution = (budget, topfId, d = null) => {
+    if (!budget) return 0;
+    let c = UU.sum(budget.positionen.filter(p => p.topfId === topfId && p.gruppe !== 'einkommen'), monatlichFinanziert);
+    if (d) { const rp = restPos(budget, 'monatlich'); if (rp && posKonto(rp)?.art === 'topf' && posKonto(rp).id === topfId) c += restMonat(d, budget); }
+    return UU.round2(c);
+  };
+  /** Zuflüsse in einen Topf aus periodischen Sondereinkommen (z. B. 13.) in einem Monat */
+  function sonderZufluss(budget, topfId, mk) {
+    if (!budget) return 0;
+    let z = 0;
+    for (const q of budget.positionen) {
+      if (q.gruppe !== 'einkommen' || q.unregelmaessig || (q.intervall || 1) === 1 || !isDue(q, mk)) continue;
+      for (const p of budget.positionen) if (p.topfId === topfId && p.gruppe !== 'einkommen')
+        for (const x of (p.sonder || [])) if (UU.norm(x.quelle) === UU.norm(q.bezeichnung)) z += (+x.betrag || 0) * (q.intervall || 12) / 12;
+    }
+    return z;
+  }
+  function rhythmusText(p) {
+    const n = p.intervall || 1;
+    const t = { 1: 'monatlich', 3: 'quartalsweise', 6: 'halbjährlich', 12: 'jährlich', 24: 'alle 2 Jahre' }[n] || `alle ${n} Monate`;
+    if (p.verteilt && n > 1) return `${t} · verteilt übers Jahr`;
+    return n === 1 ? t : `${t} ab ${UU.MON[+p.start.slice(5) - 1]} ${p.start.slice(0, 4)}`;
+  }
+
+  /** Bereits gebuchte Ausgaben pro Kategorie in einem Monat/Topf */
+  function spentInMonth(d, topfId, mk) {
+    const m = {};
+    for (const b of d.buchungen) {
+      if (b.topfId !== topfId || b.typ !== 'ausgabe' || UU.monthKey(b.datum) !== mk) continue;
+      m[b.kategorieId] = (m[b.kategorieId] || 0) - b.betrag;
+    }
+    return m;
+  }
+
+  /** Einlage aus dem monatlichen Lohneingang? Neu per Kennzeichen; ältere Daten: Detail beginnt mit «Lohn» */
+  function istMonatseingang(b) {
+    if (b.typ !== 'einlage' || b.sonderQuelle || b.umleitung || b.detail === 'Anfangssaldo') return false;
+    if (b.monatseingang !== undefined) return !!b.monatseingang;
+    return /^lohn\b/i.test((b.detail || '').trim());
+  }
+  /** Buchungen, die zu einer Budgetposition gehören */
+  function posMatcher(budget, p, ss) {
+    const gleiche = budget.positionen.filter(x => x.kategorieId === p.kategorieId && x.gruppe !== 'einkommen');
+    const zus = p.zusatzKat || [];   // im Budgetabgleich hinzugefügte Kategorien («bestehende Position ergänzen»)
+    return b => b.typ === 'ausgabe' && ((b.serieId && ss.some(s => s.id === b.serieId)) || (p.kategorieId && b.kategorieId === p.kategorieId &&
+      (gleiche.length === 1 || (b.posten ? UU.norm(b.posten) === UU.norm(p.bezeichnung) : UU.norm(b.detail) === UU.norm(p.bezeichnung))))
+      || (zus.length && zus.includes(b.kategorieId) && b.topfId === p.topfId)
+      || (b.posten && b.kategorieId !== p.kategorieId && b.topfId === p.topfId && UU.norm(b.posten) === UU.norm(p.bezeichnung)));   // einzeln zugeordnete Buchung
+  }
+  /**
+   * Kostenschätzung einer Position aus bekannten Fälligkeiten + übrigen Ist-Ausgaben.
+   *  - bekannt: aktive wiederkehrende Zahlungen (Serien) dieser Position
+   *  - übrig:   Ausgaben der letzten 12 abgeschlossenen Monate, die keiner Serie gehören
+   *    (12 Monate Historie → Saisonmuster; ab 3 Monaten → Durchschnitt; sonst keine Aussage)
+   */
+  function posSchaetzung(d, budget, p, cache) {
+    const key = budget.id + '|' + p.id;
+    if (cache && cache[key]) return cache[key];
+    const cur = UU.monthKey(UU.todayISO()), jahrVon = UU.addMonths(cur, -12), jahrBis = UU.addMonths(cur, -1);
+    const alle = (d.serien || []), ss = alle.filter(sr => serieLaeuft(d, sr) && serienPos(budget, sr) === p);
+    const serieIds = new Set(alle.map(sr => sr.id));
+    const histStart = d.buchungen.length ? d.buchungen.reduce((m, b) => b.datum < m ? b.datum : m, d.buchungen[0].datum).slice(0, 7) : cur;
+    const monate = Math.max(0, Math.min(12, UU.monthDiff(histStart > jahrVon ? histStart : jahrVon, cur)));
+    const passt = posMatcher(budget, p, ss);
+    let ist = 0, serienIst = 0, uebrig = 0; const proMonat = {}, proMk = {}, ids = [], ignIds = [];
+    for (const b of d.buchungen) {
+      const m = b.datum.slice(0, 7); if (m < jahrVon || m > jahrBis || !passt(b)) continue;
+      if (b.abIgnor) { ignIds.push(b.id); continue; }   // im Budget nicht berücksichtigen (einmalig/Ausreisser)
+      ist -= b.betrag; proMk[m] = (proMk[m] || 0) - b.betrag;
+      if (b.serieId && serieIds.has(b.serieId)) { serienIst -= b.betrag; continue; }
+      uebrig -= b.betrag; ids.push(b.id); const mm = m.slice(5); proMonat[mm] = (proMonat[mm] || 0) - b.betrag;
+    }
+    const serJahr = UU.round2(UU.sum(ss, jahresBetrag));
+    const modus = uebrig <= 0.004 ? 'budget' : monate >= 12 ? 'saison' : monate >= 3 ? 'schnitt' : 'budget';   // ohne übrige Ausgaben: Budget als Annahme
+    const uebrigJahr = modus === 'budget' ? null : UU.round2(Math.max(0, uebrig) * 12 / monate);
+    const r = { ss, serJahr, ist: UU.round2(ist), serienIst: UU.round2(serienIst), uebrig: UU.round2(uebrig), uebrigJahr, monate, modus, proMonat, proMk, ids, ignIds,
+      erwartetJahr: uebrigJahr === null ? null : UU.round2(serJahr + uebrigJahr) };
+    if (cache) cache[key] = r;
+    return r;
+  }
+  /**
+   * Erwartete Zahlung einer Budgetposition in einem Monat.
+   * Periodische Posten mit festem Datum: Budgetbetrag im Fälligkeitsmonat.
+   * Monatliche und «verteilte» Posten: bekannte Fälligkeiten (Serien) dieses Monats
+   *   + übrige Ausgaben gemäss Vorjahr (Saisonmuster bzw. Durchschnitt);
+   *   ohne Historie: Rest des Budgets gleichmässig verteilt.
+   */
+  /** Prognose-Art eines Topfs: 'budget' (nach Budget), 'erfahrung' (Saisonmuster Vorjahr, begrenzt aufs Budget),
+   *  'bekannt' (nur bekannte Zahlungen). 'auto' (Standard) wählt anhand der Regelmässigkeit der Ausgaben. */
+  function prognoseArt(d, topfId, cache) {
+    const t = topfById(d, topfId); const gew = t?.prognose || 'auto';
+    if (gew !== 'auto') return { art: gew, auto: false };
+    const key = 'art|' + topfId; if (cache && cache[key]) return cache[key];
+    const cur = UU.monthKey(UU.todayISO()), von = UU.addMonths(cur, -12);
+    const serieIds = new Set((d.serien || []).map(s => s.id));
+    const pm = {}; let n = 0;
+    d.buchungen.forEach(b => { if (b.topfId !== topfId || b.typ !== 'ausgabe' || (b.serieId && serieIds.has(b.serieId))) return; const m = UU.monthKey(b.datum); if (m < von || m >= cur) return; pm[m] = (pm[m] || 0) - b.betrag; n++; });
+    const v = []; for (let i = 12; i >= 1; i--) v.push(Math.max(0, pm[UU.addMonths(cur, -i)] || 0));
+    const mean = UU.sum(v) / 12, sd = Math.sqrt(UU.sum(v, x => (x - mean) ** 2) / 12), mitAusgaben = v.filter(x => x > 0.5).length;
+    // regelmässig: in den meisten Monaten Ausgaben und keine starken Ausreisser → Erfahrung; sonst Budget
+    const r = { art: mean > 0 && mitAusgaben >= 8 && sd / mean <= 0.8 ? 'erfahrung' : 'budget', auto: true, cv: mean ? sd / mean : null };
+    if (cache) cache[key] = r;
+    return r;
+  }
+  function erwarteteZahlung(d, budget, p, mk, cache) {
+    if (p.reserve) return 0;   // Reserve aus verteiltem Überschuss: wird angespart, keine erwarteten Zahlungen
+    if (((p.intervall || 1) > 1 && !istVerteilt(p)) || p.unregelmaessig) return isDue(p, mk) ? p.betrag : 0;
+    const E = posSchaetzung(d, budget, p, cache);
+    const bekannt = UU.sum(E.ss.filter(sr => isDue(sr, mk)), sr => sr.betrag);
+    const k = posKonto(p), art = k && k.art === 'topf' ? prognoseArt(d, k.id, cache).art : 'erfahrung';
+    const budgetRest = Math.max(0, jahresBetrag(p) - E.serJahr);
+    let uebrig;
+    if (art === 'bekannt') uebrig = 0;                                         // nur bekannte Zahlungen
+    else if (art === 'budget' || E.modus === 'budget') uebrig = E.ss.length && !istVerteilt(p) && art !== 'budget' ? 0 : budgetRest / 12;
+    else {
+      // Erfahrung: verteilte Posten Durchschnitt, monatliche Posten Saisonmuster – höchstens der budgetierte Jahresbetrag
+      uebrig = E.modus === 'saison' && !istVerteilt(p) ? Math.max(0, E.proMonat[mk.slice(5)] || 0) : E.uebrigJahr / 12;
+      if (E.uebrigJahr > budgetRest && E.uebrigJahr > 0) uebrig *= budgetRest / E.uebrigJahr;
+    }
+    return bekannt + uebrig;
+  }
+  /** Prognose eines Topfs bis Stichtag */
+  function forecast(d, topfId, stichtag, varianteId) {
+    const today = UU.todayISO();
+    const variante = varianteId ? d.budgets.find(b => b.id === varianteId) : null;
+    const curMk = UU.monthKey(today), endMk = UU.monthKey(stichtag);
+    let saldo = balances(d, today)[topfId] || 0;
+    const points = [{ mk: curMk, saldo, ist: true }];
+    const extraSerien = (d.serien || []).filter(sr => serieLaeuft(d, sr) && sr.topfId === topfId && sr.betrag > 0 && (() => {
+      const b0 = variante || activeBudget(d, today); const pos = b0 ? serienPos(b0, sr) : null; return !pos || pos.topfId !== topfId; })());
+    const cache = {}, T = topfById(d, topfId);
+    let min = saldo, minMk = curMk, minDate = today;
+    const events = [];
+    for (let mk = curMk; mk <= endMk; mk = UU.addMonths(mk, 1)) {
+      const budget = budgetForMonth(d, mk, variante);
+      if (!budget) continue;
+      // Fälligkeiten (konservativ: vor der Einlage)
+      const dueByKat = {};
+      for (const p of budget.positionen) {
+        if (p.topfId !== topfId || p.gruppe === 'einkommen') continue;
+        const a = erwarteteZahlung(d, budget, p, mk, cache);
+        if (a > 0) { dueByKat[p.kategorieId] = (dueByKat[p.kategorieId] || 0) + a; }
+      }
+      const spent = mk === curMk ? spentInMonth(d, topfId, mk) : {};
+      let due = 0;
+      for (const k in dueByKat) due += Math.max(0, dueByKat[k] - (spent[k] || 0));
+      // Wiederkehrende Zahlungen aus diesem Topf, die im Budget nicht (oder in einem anderen Konto) geplant sind
+      for (const sr of extraSerien) {
+        if (!isDue(sr, mk)) continue;
+        const bez = mk === curMk ? UU.sum(d.buchungen.filter(b => b.serieId === sr.id && UU.monthKey(b.datum) === mk), b => -b.betrag) : 0;
+        due += Math.max(0, sr.betrag - bez);
+      }
+      if (mk === endMk && stichtag < UU.lastDayOfMonth(mk)) {
+        // Teilmonat: Fälligkeiten zählen trotzdem (konservativ)
+      }
+      saldo -= due;
+      if (due) events.push({ mk, due });
+      if (saldo < min) { min = saldo; minMk = mk; }
+      // Monatseinlage
+      const einl = d.buchungen.some(b => b.topfId === topfId && UU.monthKey(b.datum) === mk && istMonatseingang(b));
+      const date25 = `${mk}-25`;
+      if (!(mk === curMk && einl) && date25 <= stichtag && date25 >= today) saldo += contribution(budget, topfId, d);
+      // Schuldentopf eines externen Kontos: umgeleiteter Dauerauftrag, bis der Topf wieder bei 0 ist
+      if (T && T.typ === 'schuld' && T.extern && saldo < -0.004 && date25 <= stichtag && date25 >= today && !(mk === curMk && umleitungMonat(d, T, mk)))
+        saldo += Math.min(-saldo, sollDauerauftraege(d, budget)[T.extern] || 0);
+      const sz = sonderZufluss(budget, topfId, mk);
+      if (sz && `${mk}-25` <= stichtag && !(mk === curMk && d.buchungen.some(b => b.topfId === topfId && b.sonderQuelle && UU.monthKey(b.datum) === mk))) saldo += sz;
+      saldo = UU.round2(saldo);
+      points.push({ mk, saldo });
+    }
+    return { points, min: UU.round2(min), minMk, end: saldo, variante, extraSerien };
+  }
+
+  /* ---- Wiederkehrende Zahlungen (Serien) & Budgetbezug ---- */
+  /** Budgetposition(en) zu Kategorie/Detail im gegebenen Budget */
+  function budgetPos(budget, kategorieId, detail, posten = null) {
+    if (!budget) return { pos: null, all: [] };
+    if (posten) { const p = budget.positionen.find(x => UU.norm(x.bezeichnung) === UU.norm(posten) && (!kategorieId || x.kategorieId === kategorieId)) || budget.positionen.find(x => UU.norm(x.bezeichnung) === UU.norm(posten)); if (p) return { pos: p, all: [p], explizit: true }; }
+    if (!kategorieId) return { pos: null, all: [] };
+    const all = budget.positionen.filter(p => p.kategorieId === kategorieId);
+    if (all.length <= 1) return { pos: all[0] || null, all };
+    const n = UU.norm(detail);
+    return { pos: all.find(p => UU.norm(p.bezeichnung) === n) || null, all };
+  }
+  const serienPos = (budget, s) => { if (s.posten === '') return null; const bp = budgetPos(budget, s.kategorieId, s.detail, s.posten); return bp.pos && (bp.explizit || bp.all.length === 1 || UU.norm(bp.pos.bezeichnung) === UU.norm(s.detail)) ? bp.pos : null; };
+
+  /** Wiederkehrende Muster in noch nicht verknüpften Ausgaben erkennen */
+  /** Detail einer Buchung; leer → Kategoriename (Detail ist optional, wenn es der Kategorie entspricht) */
+  const detailOf = (d, b) => (b.detail || '').trim() || (katById(d, b.kategorieId)?.name || '');
+  function detectPatterns(d, { detail = null, topfId = null } = {}) {
+    const cur = UU.monthKey(UU.todayISO());
+    const groups = new Map();
+    for (const b of d.buchungen) {
+      if (b.typ !== 'ausgabe' || b.serieId || !detailOf(d, b)) continue;
+      if (detail !== null && UU.norm(detailOf(d, b)) !== UU.norm(detail)) continue;
+      if (topfId && b.topfId !== topfId) continue;
+      const k = UU.norm(detailOf(d, b)) + '|' + b.topfId;
+      (groups.get(k) || groups.set(k, []).get(k)).push(b);
+    }
+    const OK = [1, 2, 3, 4, 6, 12, 24], out = [];
+    for (const [key, bs] of groups) {
+      bs.sort((a, b) => a.datum < b.datum ? -1 : 1);
+      const months = [...new Set(bs.map(b => UU.monthKey(b.datum)))];
+      if (months.length < 2) continue;
+      const gaps = months.slice(1).map((m, i) => UU.monthDiff(months[i], m));
+      const sg = [...gaps].sort((a, b) => a - b), g = sg[Math.floor(sg.length / 2)];
+      if (!OK.includes(g)) continue;
+      if (g === 1 && months.length < 3) continue;
+      const tol = g >= 3 ? 1 : 0;
+      const fit = gaps.filter(x => Math.abs(x - g) <= tol).length / gaps.length;
+      if (fit < 0.75 || bs.length > months.length * 1.5) continue;
+      const last = bs[bs.length - 1], lastMk = UU.monthKey(last.datum);
+      const amts = bs.slice(-4).map(b => -b.betrag), avg = UU.sum(amts) / amts.length;
+      const cv = Math.sqrt(UU.sum(amts, a => (a - avg) ** 2) / amts.length) / (avg || 1);
+      const kc = {}; bs.forEach(b => { if (b.kategorieId) kc[b.kategorieId] = (kc[b.kategorieId] || 0) + 1; });
+      const kategorieId = Object.entries(kc).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+      out.push({ key, detail: last.detail || '', name: detailOf(d, last), topfId: last.topfId, kategorieId, zusatz: last.zusatz || '', intervall: g, start: lastMk, betrag: UU.round2(-last.betrag),
+        count: bs.length, last, aktiv: UU.monthDiff(lastMk, cur) <= g + 1, schwankend: cv > 0.08, ids: bs.map(b => b.id), fit });
+    }
+    return out.sort((a, b) => b.aktiv - a.aktiv || b.count - a.count);
+  }
+
+  /** Abgleich Budgetposten ↔ Serien ↔ Ist der letzten 12 Monate */
+  /**
+   * Budgetabgleich: je Position bekannte Zahlungen (Serien) + übrige Ist-Ausgaben der letzten 12 Monate.
+   * Dazu Serien ohne Budgetposten und Ausgaben, die keiner Position zugeordnet werden können.
+   */
+  function abgleich(d) {
+    const today = UU.todayISO(), cur = UU.monthKey(today), budget = activeBudget(d, today);
+    const von = UU.addMonths(cur, -12) + '-01', bis = UU.lastDayOfMonth(UU.addMonths(cur, -1));
+    const serien = (d.serien || []).filter(s => serieLaeuft(d, s));
+    const rows = [], used = new Set(), cache = {}, matcher = [];
+    for (const p of (budget ? budget.positionen.filter(x => x.gruppe !== 'einkommen' && x.topfId && !x.reserve && !(x.restTopf && !(x.betrag > 0))) : [])) {
+      const E = posSchaetzung(d, budget, p, cache), ss = E.ss;
+      ss.forEach(s => used.add(s.id));
+      matcher.push(posMatcher(budget, p, ss));
+      const budJahr = UU.round2(jahresBetrag(p));
+      const erwartet = E.erwartetJahr !== null ? E.erwartetJahr : ss.length ? E.serJahr : null;
+      let vorschlag = null, quelle = '', sicher = false;
+      if (ss.length && E.uebrigJahr === null) {
+        // nur bekannte Zahlungen: Betrag/Rhythmus direkt aus der Serie
+        const serJahr = E.serJahr, n = ss.length === 1 ? ss[0] : null;
+        const fix = istVerteilt(p) || !n;
+        const intervall = fix ? (p.intervall || 1) : n.intervall, start = fix || (n.intervall === p.intervall && isDue(p, n.start)) ? p.start : n.start;
+        const betrag = !fix ? n.betrag : UU.round2(serJahr * (p.intervall || 1) / 12);
+        if (Math.abs(serJahr - budJahr) >= 1 || intervall !== (p.intervall || 1) || start !== p.start) {
+          vorschlag = { betrag, intervall, start }; quelle = ss.length === 1 ? 'Serie' : `${ss.length} Serien`; sicher = !istVerteilt(p);
+        }
+      } else if (erwartet !== null && Math.abs(erwartet - budJahr) > Math.max(20, budJahr * 0.05)) {
+        vorschlag = { betrag: Math.round(erwartet * (p.intervall || 1) / 12), intervall: p.intervall || 1, start: p.start };
+        quelle = (ss.length ? 'Serien + ' : '') + (E.modus === 'saison' ? 'Ist 12 Monate' : `Ø ${E.monate} Monate`);
+      }
+      rows.push({ p, serien: ss, budJahr, serJahr: ss.length ? E.serJahr : null, uebrigJahr: E.uebrigJahr, ist: E.ist, erwartet, modus: E.modus, monate: E.monate, proMk: E.proMk, ids: E.ids, ignIds: E.ignIds,
+        vorschlag, quelle, sicher, neuJahr: vorschlag ? UU.round2(vorschlag.betrag * 12 / (vorschlag.intervall || 1)) : null });
+    }
+    const unbudgetiert = serien.filter(s => !used.has(s.id) && !serienPos(budget, s));
+    // Ausgaben ohne Budgetposition (keiner Serie zugeordnet), je Kategorie
+    const serieIds = new Set((d.serien || []).map(s => s.id)), ohne = {};
+    const histStart = d.buchungen.length ? d.buchungen.reduce((m, b) => b.datum < m ? b.datum : m, d.buchungen[0].datum).slice(0, 7) : cur;
+    const monate = Math.max(1, Math.min(12, UU.monthDiff(histStart > UU.addMonths(cur, -12) ? histStart : UU.addMonths(cur, -12), cur)));
+    for (const b of d.buchungen) {
+      if (b.typ !== 'ausgabe' || !b.topfId || b.datum < von || b.datum > bis || b.vorschussId || b.linkId) continue;
+      if (b.serieId && serieIds.has(b.serieId)) continue;
+      if (b.abIgnor) continue;
+      if (/^Nebenjob /.test(b.detail || '')) continue;   // Nebenjob-Differenzen sind keine Kosten
+      if (matcher.some(m => m(b))) continue;
+      const k = (b.kategorieId || '') + '|' + b.topfId;
+      const o = ohne[k] = ohne[k] || { kategorieId: b.kategorieId || null, topfId: b.topfId, summe: 0, anzahl: 0, details: {}, proMk: {}, ids: [] };
+      o.summe -= b.betrag; o.anzahl++; o.ids.push(b.id); o.proMk[b.datum.slice(0, 7)] = (o.proMk[b.datum.slice(0, 7)] || 0) - b.betrag; if (b.detail) o.details[b.detail] = (o.details[b.detail] || 0) + 1;   // nur echte Details als Beispiele
+    }
+    const ohnePosten = Object.values(ohne).filter(o => o.summe > 0.5).map(o => ({ ...o, summe: UU.round2(o.summe), jahr: UU.round2(o.summe * 12 / monate),
+      top: Object.entries(o.details).sort((a, c) => c[1] - a[1]).slice(0, 3).map(x => x[0]) })).sort((a, c) => c.jahr - a.jahr);
+    const tot = {
+      budget: UU.round2(UU.sum(rows, r => r.budJahr)),
+      bekannt: UU.round2(UU.sum(rows, r => r.serJahr || 0) + UU.sum(unbudgetiert, jahresBetrag)),
+      uebrig: UU.round2(UU.sum(rows, r => r.uebrigJahr || 0) + UU.sum(ohnePosten, o => o.jahr)),
+    };
+    tot.erwartet = UU.round2(UU.sum(rows, r => r.erwartet ?? r.budJahr) + UU.sum(unbudgetiert, jahresBetrag) + UU.sum(ohnePosten, o => o.jahr));
+    return { budget, rows, unbudgetiert, ohnePosten, tot, von, bis, monate };
+  }
+  function findSerie(d, detail, kategorieId) {
+    const n = UU.norm(detail);
+    if (!n) return kategorieId ? (d.serien || []).find(s => s.aktiv !== false && !UU.norm(s.detail) && s.kategorieId === kategorieId) || null : null;   // ohne Detail: Serie derselben Kategorie ohne Detail
+    const c = (d.serien || []).filter(s => s.aktiv !== false && UU.norm(s.detail) === n);
+    return c.find(s => s.kategorieId === kategorieId) || (kategorieId ? null : c[0]) || null;
+  }
+  /** Status aller Serien gegenüber aktivem Budget und Buchungen */
+  /** Pausiert (z. B. Streaming-Abo): bis wieder eine Zahlung nach dem Pausenbeginn erfasst ist */
+  const istPausiert = (d, s) => !!(s.pause && !serieBuchungen(d, s).some(b => b.datum > s.pause.seit));
+  /** Läuft die Serie (nicht beendet, nicht pausiert)? */
+  const serieLaeuft = (d, s) => s.aktiv !== false && !istPausiert(d, s);
+  /** Buchungen einer wiederkehrenden Zahlung: verknüpfte und passende (gleicher Text bzw. Kategorie+Topf, Betrag ±20 %) –
+   *  z. B. aus der Kreditkartenabrechnung importiert und nicht ausdrücklich verknüpft */
+  function serieBuchungen(d, s) {
+    const n = UU.norm(s.detail || ''), tol = Math.max(2, (+s.betrag || 0) * 0.2);
+    return d.buchungen.filter(b => b.serieId === s.id || (!b.serieId && b.typ === 'ausgabe' && Math.abs(-b.betrag - s.betrag) <= tol
+      && (n ? (UU.norm(b.detail || '') === n || UU.norm(b.kk?.text || '').includes(n)) : b.kategorieId === s.kategorieId && b.topfId === s.topfId)));
+  }
+  function serienInfo(d) {
+    const today = UU.todayISO(), cur = UU.monthKey(today), budget = activeBudget(d, today);
+    return (d.serien || []).map(s => {
+      const pos = serienPos(budget, s);
+      const bks = serieBuchungen(d, s).sort((a, b) => a.datum < b.datum ? 1 : -1);
+      let next = null;
+      for (let i = 0; i < 36 && !next; i++) { const mk = UU.addMonths(cur, i); if (isDue(s, mk)) next = mk; }
+      // überfällig: im Vormonat fällig, aber keine Buchung. Kreditkarte: Abbuchung erst im Folgemonat → Warnung einen Monat später
+      const pausiert = istPausiert(d, s), kk = !!s.kk, vs = kk ? 1 : 0;
+      let overdue = null;
+      for (const mk of [UU.addMonths(cur, -1 - vs)]) {
+        if (s.aktiv === false || pausiert || mk < s.start || !isDue(s, mk)) continue;
+        const bis = kk ? cur : mk;   // Kreditkarte: Abbuchung bis und mit laufendem Monat zählt
+        if (bks[0] && UU.monthKey(bks[0].datum) > bis) continue;   // danach wurde schon wieder bezahlt (z. B. nach einer Pause) → alte Lücke ignorieren
+        if (!bks.some(b => UU.monthKey(b.datum) >= mk && UU.monthKey(b.datum) <= bis)) overdue = mk;
+      }
+      return { s, pos, last: bks[0] || null, count: bks.length, next, overdue, kk, pausiert, pauseAufgehoben: !!(s.pause && !pausiert), jahr: jahresBetrag(s), diff: pos ? UU.round2(s.betrag - pos.betrag) : null };
+    });
+  }
+
+  /** Fälligkeitskalender */
+  function faelligkeiten(d, months = 12, varianteId = null) {
+    const today = UU.todayISO(), curMk = UU.monthKey(today);
+    const variante = varianteId ? d.budgets.find(b => b.id === varianteId) : null;
+    const out = [];
+    for (let i = 0; i < months; i++) {
+      const mk = UU.addMonths(curMk, i);
+      const budget = budgetForMonth(d, mk, variante);
+      const items = (budget ? budget.positionen : []).filter(p => p.gruppe !== 'einkommen' && (p.intervall || 1) > 1 && !istVerteilt(p) && isDue(p, mk)).map(p => {
+        let bezahlt = false;
+        if (mk <= curMk) bezahlt = d.buchungen.some(b => b.kategorieId === p.kategorieId && b.typ === 'ausgabe' && UU.monthKey(b.datum) === mk);
+        return { p, topf: topfById(d, p.topfId), kat: katById(d, p.kategorieId), bezahlt };
+      });
+      for (const s of (d.serien || [])) {
+        if (!serieLaeuft(d, s) || (s.intervall || 1) === 1 || !isDue(s, mk)) continue;
+        const sp = serienPos(budget, s);
+        if (sp && (sp.intervall || 1) > 1 && !istVerteilt(sp)) continue;   // durch die Position selbst abgedeckt
+        const bezahlt = mk <= curMk && d.buchungen.some(b => b.serieId === s.id && UU.monthKey(b.datum) === mk);
+        items.push({ p: { ...s, bezeichnung: s.name }, topf: topfById(d, s.topfId), kat: katById(d, s.kategorieId), bezahlt, unbudgetiert: !sp, ausPos: sp || null });
+      }
+      if (items.length) out.push({ mk, items, total: UU.round2(UU.sum(items, x => x.p.betrag)) });
+    }
+    return out;
+  }
+
+  /** Budget je Kategorie für ein Jahr (Soll) und bis zu einem Datum */
+  function budgetSollJahr(d, year, bisMk = null) {
+    const m = {};
+    for (let i = 1; i <= 12; i++) {
+      const mk = `${year}-${String(i).padStart(2, '0')}`;
+      if (bisMk && mk > bisMk) break;
+      const b = budgetForMonth(d, mk, null); if (!b) continue;
+      for (const p of b.positionen) if (p.gruppe !== 'einkommen') { const v = sollImMonat(p, mk); if (v) m[p.kategorieId] = (m[p.kategorieId] || 0) + v; }
+    }
+    return m;
+  }
+
+  function ausgabenJeKat(d, von, bis, topfIds = null) {
+    const m = {};
+    for (const b of d.buchungen) {
+      if (b.typ !== 'ausgabe' || b.datum < von || b.datum > bis) continue;
+      if (topfIds && !topfIds.includes(b.topfId)) continue;
+      const k = b.kategorieId || '_';
+      m[k] = (m[k] || 0) - b.betrag;
+    }
+    return m;
+  }
+
+  /** Hinweise */
+  function hints(d, opt = {}) {
+    const H = [];
+    const today = UU.todayISO(), curMk = UU.monthKey(today), year = today.slice(0, 4);
+    const stichtag = opt.stichtag || `${year}-12-31`;
+    const bal = balances(d, today);
+    const aktiv = d.toepfe.filter(t => !t.archiviert);
+    const budget = activeBudget(d, today);
+
+    // Bank-Abstimmung
+    const bk = d.settings.bank || {};
+    if (bk.betrag !== null && bk.betrag !== undefined && bk.datum) {
+      const soll = UU.round2(UU.sum(d.buchungen.filter(b => b.datum <= bk.datum), b => b.betrag));
+      const diff = UU.round2(bk.betrag - soll);
+      if (Math.abs(diff) >= 0.01) H.push({ sev: 'warn', titel: 'Abstimmung mit der Bank weicht ab', text: `Bankstand ${UU.chf(bk.betrag)} per ${UU.fmtDate(bk.datum)}, Haushaltsbuch ${UU.chf(soll)} – Differenz ${UU.chf(diff)}.`, action: { type: 'bank' } });
+      else if (UU.monthDiff(UU.monthKey(bk.datum), curMk) >= 2) H.push({ sev: 'info', titel: 'Abstimmung fällig', text: `Letzte Abstimmung mit der Bank am ${UU.fmtDate(bk.datum)}.`, action: { type: 'bank' } });
+    } else if (d.buchungen.length) H.push({ sev: 'info', titel: 'Noch keine Bankabstimmung', text: 'Bankstand erfassen, um das Haushaltsbuch zu prüfen.', action: { type: 'bank' } });
+
+    for (const t of aktiv) {
+      const s = bal[t.id] || 0;
+      if (t.typ === 'schuld') {
+        const S = schuldInfo(d, t, budget);
+        if (S.rest > 0.004 && S.rate > 0) H.push({ sev: 'info', titel: `${t.name}: Restschuld ${UU.chf(S.rest)}`, text: `Bei ${UU.chf(S.rate)} pro Monat getilgt ca. im ${UU.fmtMonth(S.bis)}.`, action: { type: 'topf', id: t.id } });
+        else if (S.rest > 0.004) H.push({ sev: 'warn', titel: `${t.name}: keine Rückzahlung budgetiert`, text: `Restschuld ${UU.chf(S.rest)} – im Budget ist keine monatliche Einlage für diesen Topf vorgesehen.`, action: { type: 'budget' } });
+        else if (t.extern && externById(d, t.extern)) {
+          const xn = externById(d, t.extern).name;
+          H.push({ sev: 'tip', titel: `${t.name}: ausgeglichen`, text: s > 0.004 ? `Saldo +${UU.chf(s)} auf «${xn}» überweisen, Dauerauftrag ${xn} reaktivieren – danach kann der Topf archiviert werden.` : `Saldo 0 – Dauerauftrag ${xn} reaktivieren; der Topf kann archiviert werden.`, action: { type: 'schuldabschluss', id: t.id } });
+        }
+        else if (S.rate > 0) H.push({ sev: 'tip', titel: `${t.name}: Schuld getilgt`, text: `Saldo ${UU.chf(s)} – die monatliche Rückzahlung von ${UU.chf(S.rate)} kann im Budget beendet werden.`, action: { type: 'budget' } });
+        continue;
+      }
+      if (t.typ === 'verrechnung') {
+        if (s < 0) H.push({ sev: 'info', titel: `${t.name}: ${UU.chf(-s)} vorgeschossen`, text: 'Offener Ausgleich für ein externes Konto.', action: { type: 'topf', id: t.id } });
+        continue;
+      }
+      if (s < 0) H.push({ key: 'minus:' + t.id, wert: s, sev: 'warn', titel: `${t.name} ist im Minus`, text: `Aktueller Saldo ${UU.chf(s)}.`, action: { type: 'topf', id: t.id } });
+      if (budget) {
+        const f = forecast(d, t.id, stichtag, null);
+        // Monatsende (nach dem Lohneingang) wie in der Prognose-Grafik; vorübergehendes Minus vor dem Lohneingang nur als Info
+        const ende = f.points.slice(1).reduce((m, p) => p.saldo < m.saldo ? p : m, { saldo: Infinity });
+        if (s >= 0 && ende.saldo < 0) H.push({ sev: 'warn', titel: `${t.name} reicht nicht bis ${UU.fmtDate(stichtag)}`, text: `Ende ${UU.fmtMonth(ende.mk)} fehlen voraussichtlich ${UU.chf(-ende.saldo)} – auch nach dem Lohneingang.`, action: { type: 'forecast', id: t.id } });
+        else if (s >= 0 && f.min < 0) H.push({ sev: 'info', titel: `${t.name}: knapp vor dem Lohneingang`, text: `Im ${UU.fmtMonth(f.minMk)} könnte der Topf vor dem Lohneingang kurz auf ${UU.chf(f.min)} fallen, falls die Zahlungen früh im Monat anfallen. Mit dem Lohneingang geht es wieder auf.`, action: { type: 'forecast', id: t.id } });
+
+      }
+    }
+
+    // Rückzahlungsvorschläge: nur aktueller Stand, begrenzt auf Topf-Saldo und gesamten Kontostand
+    const RV = rueckzahlungsVorschlaege(d);
+    if (RV.length) H.push({ key: 'rueck', sev: 'tip', titel: RV.length === 1 ? `Rückzahlung möglich: ${RV[0].topf.name}` : `Rückzahlungen möglich: ${RV.map(r => r.topf.name).join(', ')}`,
+      text: RV.map(r => `${r.topf.name} ${UU.chf0(r.betrag)} von ${UU.chf0(r.schuld)}`).join(' · ') + ` – ohne künftige Zahlungen zu gefährden${RV.some(r => r.begrenzt) ? '; begrenzt durch den Kontostand' : ''}.`, action: { type: 'vorschuesse' } });
+    // Budgetüberschreitungen je Kategorie
+    if (budget) {
+      const sollJahr = budgetSollJahr(d, year), sollBis = budgetSollJahr(d, year, curMk);
+      const ist = ausgabenJeKat(d, `${year}-01-01`, today);
+      const KU = [], KP = [];
+      for (const kid in ist) {
+        if (kid === '_') continue;
+        const k = katById(d, kid); if (!k) continue;
+        const sj = sollJahr[kid] || 0, sb = sollBis[kid] || 0, i = ist[kid];
+        if (sj > 0 && i > sj * 1.02 && i - sj > 20) KU.push({ kid, k, i, s: sj });
+        else if (sb > 0 && i > sb * 1.12 && i - sb > 80) KP.push({ kid, k, i, s: sb });
+      }
+      // gebündelt: eine Meldung statt vieler einzelner
+      const bund = (L, sev, t1, tN, txt) => { if (!L.length) return; L.sort((a, c) => (c.i - c.s) - (a.i - a.s));
+        if (L.length === 1) H.push({ key: `${sev}-kat:${L[0].kid}`, sev, titel: t1(L[0]), text: txt(L[0]), action: { type: 'kat', id: L[0].kid } });
+        else H.push({ key: `${sev}-kat`, sev, titel: tN(L.length), text: L.slice(0, 5).map(x => `${x.k.name} +${UU.chf0(x.i - x.s)}`).join(' · ') + (L.length > 5 ? ` · +${L.length - 5} weitere` : ''), action: { type: 'kat', id: L[0].kid } }); };
+      bund(KU, 'warn', x => `${x.k.name}: Jahresbudget überschritten`, n => `${n} Kategorien über dem Jahresbudget`, x => `${UU.chf(x.i)} ausgegeben, budgetiert ${UU.chf(x.s)} (+${Math.round((x.i / x.s - 1) * 100)} %).`);
+      bund(KP, 'info', x => `${x.k.name} über Plan`, n => `${n} Kategorien über Plan`, x => `${UU.chf(x.i)} statt ${UU.chf(x.s)} bis heute.`);
+    }
+
+    // Monatseinlagen
+    if (budget && +today.slice(8) >= 26) {
+      const fehlend = aktiv.filter(t => contribution(budget, t.id, d) > 0 && !d.buchungen.some(b => b.topfId === t.id && b.typ === 'einlage' && UU.monthKey(b.datum) === curMk));
+      if (fehlend.length) H.push({ sev: 'info', titel: 'Monatseinlagen noch nicht erfasst', text: `${fehlend.length} Töpfe ohne Einlage im ${UU.fmtMonth(curMk)}.`, action: { type: 'einlagen' } });
+    }
+
+    // Unkategorisiert
+    const unk = d.buchungen.filter(b => b.typ === 'ausgabe' && !b.kategorieId).length;
+    if (unk) H.push({ sev: 'info', titel: `${unk} Ausgaben ohne Kategorie`, text: 'Im Bereich «Bereinigen» gesammelt zuordnen.', action: { type: 'bereinigen' } });
+
+    // Bald fällig
+    const nextMk = UU.addMonths(curMk, 1);
+    for (const f of faelligkeiten(d, 2)) {
+      const offen = f.items.filter(x => !x.bezahlt);
+      if (!offen.length || f.mk > nextMk) continue;
+      H.push({ sev: 'due', titel: `Fällig im ${UU.fmtMonth(f.mk)}`, text: offen.map(x => `${x.p.bezeichnung} ${UU.chf0(x.p.betrag)}`).join(' · '), action: { type: 'kalender' } });
+    }
+    // Serien
+    const SI = serienInfo(d).filter(x => x.s.aktiv !== false);
+    const unb = SI.filter(x => !x.pos);
+    if (unb.length) H.push({ sev: 'warn', titel: `${unb.length} wiederkehrende Zahlung${unb.length > 1 ? 'en' : ''} nicht budgetiert`, text: `${unb.map(x => x.s.name).join(', ')} – zusammen ${UU.chf0(UU.sum(unb, x => x.jahr))} pro Jahr fehlen im Budget.`, action: { type: 'serien' } });
+    const abw = SI.filter(x => x.pos && Math.abs(x.diff) >= 1);
+    if (abw.length) H.push({ sev: 'tip', titel: 'Budget an neue Beträge anpassen?', text: abw.map(x => `${x.s.name}: ${UU.chf(x.s.betrag)} statt ${UU.chf(x.pos.betrag)}`).join(' · '), action: { type: 'serien' } });
+    // Ausgaben im Vorjahr deutlich über Budget (die Prognose rechnet trotzdem nur mit dem Budget)
+    if (budget) { const cache = {}, U2 = [];
+      budget.positionen.filter(p => p.gruppe !== 'einkommen' && !p.reserve && ((p.intervall || 1) === 1 || istVerteilt(p))).forEach(p => {
+        const E = posSchaetzung(d, budget, p, cache), rest = Math.max(0, jahresBetrag(p) - E.serJahr);
+        if (E.modus !== 'budget' && E.uebrigJahr > rest * 1.15 + 50) U2.push({ p, ist: E.uebrigJahr, rest }); });
+      if (U2.length) H.push({ key: 'vj-ueber', sev: 'tip', titel: U2.length === 1 ? `${U2[0].p.bezeichnung}: Vorjahr über Budget` : `${U2.length} Budgetposten: Vorjahr über Budget`,
+        text: U2.slice(0, 4).map(x => `${x.p.bezeichnung} ${UU.chf0(x.ist)} statt ${UU.chf0(x.rest)} (+${Math.round((x.ist / Math.max(1, x.rest) - 1) * 100)} %)`).join(' · ') + ' – Budget erhöhen? Die Prognose rechnet weiterhin mit dem Budget.', action: { type: 'serien' } }); }
+    // geplante Budgetversion übernimmt laufende Rückzahlungen / Sistierungen nicht
+    for (const N of d.budgets.filter(b => b.status === 'aktiv' && b.gueltigAb > UU.todayISO())) {
+      const F = budgetUebernahme(d, N); if (!F.length) continue;
+      H.push({ key: `bueb:${N.id}:${F.map(f => f.key).join(',')}`, sev: 'warn', titel: `${N.name} (ab ${UU.fmtDate(N.gueltigAb)}): ${F.length === 1 ? (F[0].art === 'rueck' ? 'Rückzahlung' : 'Sistierung') + ' fehlt' : F.length + ' laufende Rückzahlungen/Sistierungen fehlen'}`,
+        text: F.map(f => f.text).join(' · ') + ' – ins neue Budget übernehmen?', action: { type: 'budgetuebernahme', id: N.id } });
+    }
+    // Fälligkeit der wiederkehrenden Zahlung ≠ Fälligkeit der Budgetposition (fix, gleicher Rhythmus)
+    const mehrfach = new Set();
+    for (const x of SI.filter(x => (x.s.intervall || 1) > 1 && !x.pausiert)) {
+      const iv = x.s.intervall, mon = mk => +String(mk).slice(5, 7), ph = mk => (mon(mk) - 1) % iv, abw = [];
+      let mf = null;
+      d.budgets.filter(b => b.status === 'aktiv' && (b === budget || b.gueltigAb > UU.todayISO())).forEach(b => { const p = serienPos(b, x.s);
+        if (!p || (p.intervall || 1) !== iv || istVerteilt(p) || !p.start) return;
+        // mehrere Zahlungen mit verschiedenen Fälligkeiten auf einer fixen Position → eine Fälligkeit kann nicht für alle stimmen
+        const alle = (d.serien || []).filter(s2 => s2.aktiv !== false && serienPos(b, s2) === p);
+        if (alle.length > 1 && new Set(alle.map(s2 => mon(s2.start))).size > 1) { if (!mf) mf = { b, p, alle }; return; }
+        if (ph(p.start) !== ph(x.s.start)) abw.push({ b, p }); });
+      if (mf && !mehrfach.has(mf.p.id)) { mehrfach.add(mf.p.id);
+        H.push({ key: `faellmehr:${mf.p.id}:${mf.alle.map(s2 => mon(s2.start)).sort().join(',')}`, sev: 'tip', titel: `${mf.p.bezeichnung}: ${mf.alle.length} Zahlungen, verschiedene Fälligkeiten`,
+          text: `${mf.alle.map(s2 => `${s2.name} im ${UU.MON[mon(s2.start) - 1]}`).join(', ')} – eine fixe Position kennt nur einen Monat (Budget: ${UU.MON[mon(mf.p.start) - 1]}). Position aufteilen oder «verteilt» planen?`,
+          action: { type: 'posaufteilen', bid: mf.b.id, pid: mf.p.id } }); }
+      if (abw.length) H.push({ key: `faell:${x.s.id}:${mon(x.s.start)}:${abw.map(a => mon(a.p.start)).join(',')}`, sev: 'warn', titel: `${x.s.name}: Fälligkeit im Budget weicht ab`,
+        text: `Wiederkehrende Zahlung fällig im ${UU.MON[mon(x.s.start) - 1]}, Budget${abw.length > 1 ? 's' : ''} im ${[...new Set(abw.map(a => UU.MON[mon(a.p.start) - 1]))].join('/')} (${abw.map(a => a.b.name).join(', ')}) – Prognose und Kacheln rechnen mit dem Budget.`,
+        action: { type: 'faelligkeit', id: x.s.id } });
+    }
+    // Zahlung in einem anderen Monat als geplant → Fälligkeit verschieben?
+    for (const x of SI.filter(x => (x.s.intervall || 1) > 1 && x.last && x.s.aktiv !== false && !x.pausiert)) {
+      const mk = UU.addMonths(UU.monthKey(x.last.datum), x.kk ? -1 : 0);   // Kreditkarte: belastet im Folgemonat
+      if (isDue(x.s, mk) || (x.kk && isDue(x.s, UU.monthKey(x.last.datum))) || mk < UU.addMonths(curMk, -3)) continue;
+      const iv = x.s.intervall; let soll = null;
+      for (let k = 1; k <= Math.floor(iv / 2) && !soll; k++) { if (isDue(x.s, UU.addMonths(mk, -k))) soll = UU.addMonths(mk, -k); else if (isDue(x.s, UU.addMonths(mk, k))) soll = UU.addMonths(mk, k); }
+      if (!soll) continue;
+      x.verschoben = { mk, soll };
+      H.push({ key: `verschieben:${x.s.id}:${mk}`, sev: 'tip', titel: `${x.s.name}: im ${UU.fmtMonth(mk)} statt im ${UU.fmtMonth(soll)} bezahlt`, text: `Fälligkeit der wiederkehrenden Zahlung${x.pos ? ' und der Budgetposition' : ''} auf ${UU.MON[+mk.slice(5) - 1]} verschieben?`, action: { type: 'serieverschieben', id: x.s.id, mk } });
+    }
+    for (const x of SI.filter(x => x.overdue && !x.verschoben)) H.push({ key: `fehlt:${x.s.id}:${x.overdue}`, sev: 'info', titel: `Erwartete Zahlung fehlt: ${x.s.name}`,
+      text: `Fällig im ${UU.fmtMonth(x.overdue)} (${UU.chf(x.s.betrag)})${x.kk ? ', auch auf der Kreditkartenabrechnung des Folgemonats nicht gefunden' : ''}, aber noch nicht erfasst.`, action: { type: 'buchung-serie', id: x.s.id },
+      extra: [...(x.kk ? [] : [{ label: 'Über Kreditkarte', title: 'Wird über die Kreditkarte abgebucht – erscheint erst im Folgemonat', action: { type: 'serie-kk', id: x.s.id } }]),
+        { label: 'Pausiert', title: 'Abo pausiert – Hinweise ruhen, bis wieder eine Zahlung erfasst wird', action: { type: 'serie-pause', id: x.s.id } },
+        { label: 'Nicht mehr nötig', title: 'Wiederkehrende Zahlung beenden (sistieren)', action: { type: 'serie-ende', id: x.s.id } }] });
+    // sistierte Zahlung wird wieder bezahlt (gleicher Text bzw. Kategorie, ähnlicher Betrag) → reaktivieren?
+    for (const s of (d.serien || []).filter(s => s.aktiv === false)) {
+      const lastS = d.buchungen.filter(b => b.serieId === s.id).reduce((m, b) => b.datum > m ? b.datum : m, '');
+      const ab = s.ende && s.ende > lastS ? s.ende : lastS; if (!ab) continue;
+      const n = UU.norm(s.detail || '');
+      const treffer = d.buchungen.filter(b => b.typ === 'ausgabe' && b.datum > ab && b.datum <= today
+        && (b.serieId === s.id || (n ? UU.norm(b.detail || '') === n : b.kategorieId === s.kategorieId && b.topfId === s.topfId))
+        && Math.abs(-b.betrag - s.betrag) <= Math.max(1, s.betrag * 0.15)).sort((a, c) => a.datum < c.datum ? 1 : -1);
+      if (!treffer.length) continue;
+      const b = treffer[0];
+      H.push({ key: `reakt:${s.id}:${b.id}`, sev: 'tip', titel: `${s.name} wieder bezahlt – reaktivieren?`, text: `Am ${UU.fmtDate(b.datum)} ${UU.chf(-b.betrag)}${treffer.length > 1 ? ` (${treffer.length} Zahlungen seit der Sistierung)` : ''}. Die wiederkehrende Zahlung ist sistiert.`,
+        action: { type: 'serie-reakt', id: s.id, bids: treffer.map(x => x.id) },
+        extra: [{ label: 'Reaktivieren', title: 'Wieder als laufende Zahlung führen und die Buchungen verknüpfen', action: { type: 'serie-reakt', id: s.id, bids: treffer.map(x => x.id) } }] });
+    }
+    for (const x of SI.filter(x => x.pauseAufgehoben)) H.push({ key: `pauseende:${x.s.id}`, sev: 'info', titel: `${x.s.name} läuft wieder`, text: `Seit ${UU.fmtDate(x.last.datum)} wird wieder bezahlt – die Pausierung wurde aufgehoben.`, action: { type: 'serie-pauseok', id: x.s.id } });
+
+    const auf = offeneAufgaben(d);
+    if (auf.length) H.push({ sev: 'warn', titel: `${auf.length} offene Überweisung${auf.length > 1 ? 'en' : ''}`, text: auf.slice(0, 3).map(a => `${UU.chf0(a.betrag)} → ${a.ziel}`).join(' · '), action: { type: 'konten' } });
+    if (budget) { const fc = finanzierungsCheck(d, budget); if (fc.saldoMonat < -0.5) H.push({ sev: 'warn', titel: 'Monatsbudget geht nicht auf', text: `Monatlich fehlen ${UU.chf0(-fc.saldoMonat)} – flexible Posten aus Sondereinkommen finanzieren?`, action: { type: 'budget' } });
+      else { const O = optUnregelmaessig(d, budget); if (O.potenzial >= 120) { const qn = [...new Set(O.zuteilungen.map(x => x.quelle))].join(', ');
+        H.push({ sev: 'tip', titel: 'Weniger aus unregelmässigen Einkommen planen', text: `Monatlich sind ${UU.chf0(O.frei)} frei. Damit liessen sich ${UU.chf0(O.potenzial)} pro Jahr, die heute aus «${qn}» geplant sind, sicher über den Lohn finanzieren.`, action: { type: 'optunr' } }); } } }
+    const SIS = sistierungen(d);
+    for (const k in SIS) { const x = SIS[k], n = externById(d, k)?.name || '?', rate = Math.min(x.offen, x.normal || x.offen);
+      const cur = UU.monthKey(UU.todayISO()), vs = x.vs.some(v => (v.verschoben || []).includes(cur)) || x.toepfe.some(t => (t.verschoben || []).includes(cur)),
+        bez = x.vs.some(v => (v.rueckzahlungen || []).some(r => UU.monthKey(r.datum) === cur)) || x.toepfe.some(t => umleitungMonat(d, t, cur));
+      if (bez) continue;
+      H.push({ sev: vs ? 'info' : 'tip', titel: vs ? `Rückzahlung ${n} verschoben` : `Rückzahlung ${n} offen: ${UU.chf(rate)}`, text: vs ? `Auf den nächsten Lohneingang verschoben – offen ${UU.chf(x.offen)}, Dauerauftrag bleibt sistiert.` : `Dauerauftrag ${n} ist sistiert. Beim Monatseingang bestätigen oder verschieben. Offen ${UU.chf(x.offen)}.`, action: { type: 'einlagen' } }); }
+    const pend = pendenzen(d).filter(x => !x.ab);
+    if (pend.length) H.push({ sev: 'warn', titel: `${pend.length} Dauerauftr${pend.length > 1 ? 'äge' : 'ag'} anpassen`, text: pend.map(x => `${x.name}: ${UU.chf0(x.neu)}${x.alt ? ` statt ${UU.chf0(x.alt)}` : ' (neu)'}`).join(' · '), action: { type: 'konten' } });
+    const pendZ = pendenzen(d).filter(x => x.ab && !x.terminiert);
+    if (pendZ.length) H.push({ sev: 'due', titel: `Daueraufträge ab ${UU.fmtDate(pendZ[0].ab)} anpassen`, text: `${pendZ.length} Änderungen durch neues Budget`, action: { type: 'konten' } });
+    const order = { warn: 0, tip: 1, due: 2, info: 3 };
+    // stabile Schlüssel (für «Bestätigen» / «Später erinnern»)
+    H.forEach(h => { if (!h.key) h.key = `${h.action?.type || ''}:${h.action?.id || ''}:${h.titel.replace(/[\d'’.,−+\-]+/g, '#')}`; });
+    return H.sort((a, b) => order[a.sev] - order[b.sev]);
+  }
+
+
+  /* ---- Finanzierung über Sondereinkommen ---- */
+  const nextDue = (p, fromMk) => { if ((p.intervall || 1) === 1 || istVerteilt(p)) return fromMk; for (let i = 0; i < 48; i++) { const mk = UU.addMonths(fromMk, i); if (isDue(p, mk)) return mk; } return null; };
+  function quellen(b) {
+    return b.positionen.filter(q => q.gruppe === 'einkommen' && (q.unregelmaessig || (q.intervall || 1) > 1)).map(q => {
+      const jahr = jahresBetrag(q);
+      const zuteil = b.positionen.filter(p => p.gruppe !== 'einkommen').flatMap(p => (p.sonder || []).filter(x => UU.norm(x.quelle) === UU.norm(q.bezeichnung)).map(x => ({ p, betrag: +x.betrag || 0 })));
+      const verplant = UU.sum(zuteil, x => x.betrag);
+      return { q, name: q.bezeichnung, jahr: UU.round2(jahr), verplant: UU.round2(verplant), frei: UU.round2(jahr - verplant), zuteil, unregelmaessig: !!q.unregelmaessig };
+    });
+  }
+  /** Position, die den Rest einer Quelle erhält ('monatlich' = Budgetüberschuss) */
+  const restPos = (b, quelle) => b.positionen.find(p => p.gruppe !== 'einkommen' && (p.rest || []).some(r => UU.norm(r) === UU.norm(quelle))) || null;
+  const restMonat = (d, b) => { const k = kontenaufteilung(d, b); return k.rest ? k.rest.betrag : 0; };
+  function finanzierungsCheck(d, b) {
+    const S = budgetSummen(b);
+    const ausMonatlich = UU.round2(UU.sum(b.positionen.filter(p => p.gruppe !== 'einkommen'), monatlichFinanziert));
+    const Q = quellen(b);
+    const rp = restPos(b, 'monatlich');
+    const rest = rp && S.einRegel - ausMonatlich > 0 ? { p: rp, betrag: restMonat(d, b) } : null;
+    Q.forEach(x => { x.restPos = restPos(b, x.name); });
+    return { einRegel: S.einRegel, ausMonatlich, saldoMonat: UU.round2(S.einRegel - ausMonatlich), rest, quellen: Q, ueberplant: Q.filter(x => x.frei < -0.5) };
+  }
+  /** Monatlicher Spielraum, um Zuteilungen aus unregelmässigen Einkommen sicher über den Lohn zu finanzieren */
+  function optUnregelmaessig(d, b) {
+    const S = budgetSummen(b);
+    const ausM = UU.sum(b.positionen.filter(p => p.gruppe !== 'einkommen'), monatlichFinanziert);
+    const frei = UU.round2(Math.max(0, S.einRegel - ausM));
+    const unr = b.positionen.filter(p => p.gruppe === 'einkommen' && p.unregelmaessig).map(p => UU.norm(p.bezeichnung));
+    const cur = UU.monthKey(UU.todayISO());
+    const zut = b.positionen.filter(p => p.gruppe !== 'einkommen').flatMap(p => (p.sonder || []).filter(x => unr.includes(UU.norm(x.quelle)) && +x.betrag > 0)
+      .map(x => ({ p, quelle: x.quelle, betrag: +x.betrag, due: (p.intervall || 1) === 1 || istVerteilt(p) ? '9999-12' : nextDue(p, cur) || '9999-12' })))
+      .sort((a, c) => ((c.p.prio || 2) - (a.p.prio || 2)) || (a.due < c.due ? -1 : a.due > c.due ? 1 : 0) || c.betrag - a.betrag);
+    const summe = UU.sum(zut, x => x.betrag);
+    let budget = Math.floor(frei * 12 / 10) * 10;
+    zut.forEach(x => { x.vorschlag = Math.max(0, Math.min(x.betrag, Math.floor(budget / 10) * 10)); budget -= x.vorschlag; });
+    const potenzial = UU.sum(zut, x => x.vorschlag);
+    return { frei, zuteilungen: zut, summe: UU.round2(summe), potenzial: UU.round2(potenzial) };
+  }
+  /** Vorschlag: möglichst alles monatlich, Defizit über flexible Posten aus Sondereinkommen decken */
+  function finanzierungsVorschlag(d, b) {
+    const C = finanzierungsCheck(d, b);
+    if (C.saldoMonat >= -0.005) return { noetig: 0, vorschlaege: [], rest: 0, check: C };
+    let need = -C.saldoMonat * 12;
+    const cur = UU.monthKey(UU.todayISO()), jahresende = `${cur.slice(0, 4)}-12`;
+    const srcs = C.quellen.filter(x => x.frei > 0).map(x => ({ ...x, ankunft: x.unregelmaessig ? jahresende : nextDue(x.q, cur) || jahresende }))
+      .sort((a, c) => a.unregelmaessig - c.unregelmaessig);
+    const cands = b.positionen.filter(p => p.gruppe !== 'einkommen' && p.flexibel && monatlichFinanziert(p) > 0)
+      .map(p => ({ p, due: (p.intervall || 1) === 1 || istVerteilt(p) ? '9999-12' : nextDue(p, cur) || '9999-12' }))
+      .sort((a, c) => ((a.p.prio || 2) - (c.p.prio || 2)) || ((c.p.klasse === 'sparen') - (a.p.klasse === 'sparen')) || (a.due < c.due ? 1 : -1));
+    const out = [];
+    for (const c of cands) {
+      if (need <= 0.5) break;
+      let offen = monatlichFinanziert(c.p) * 12;
+      for (const src of srcs) {
+        if (need <= 0.5 || offen <= 0.5 || src.frei <= 0.5) continue;
+        if (c.due !== '9999-12' && c.due < src.ankunft) continue;   // Zahlungsziel vor Eingang -> nicht möglich
+        const take = Math.min(Math.ceil(Math.min(need, offen, src.frei) / 10) * 10, Math.floor(src.frei), Math.ceil(offen));
+        out.push({ p: c.p, quelle: src.name, betrag: take, due: c.due });
+        need -= take; offen -= take; src.frei -= take;
+      }
+    }
+    return { noetig: UU.round2(-C.saldoMonat * 12), vorschlaege: out, rest: UU.round2(Math.max(0, need)), check: C };
+  }
+  /** Verteilung eines Sondereingangs gemäss Budget (bereits erhaltene Anteile im Jahr berücksichtigt) */
+  function eingangVerteilung(d, b, quelleName, betrag, datum) {
+    const jahr = datum.slice(0, 4), cur = UU.monthKey(datum);
+    const Q = quellen(b).find(x => UU.norm(x.name) === UU.norm(quelleName));
+    const filled = {};
+    (d.eingaenge || []).filter(e => e.datum.slice(0, 4) === jahr && UU.norm(e.quelle) === UU.norm(quelleName))
+      .forEach(e => (e.verteilung || []).forEach(v => { if (v.posKey) filled[v.posKey] = (filled[v.posKey] || 0) + v.betrag; }));
+    const rows = (Q ? Q.zuteil : []).map(x => ({ p: x.p, posKey: x.p.kategorieId + '|' + UU.norm(x.p.bezeichnung), ziel: posKonto(x.p), jahr: x.betrag, due: nextDue(x.p, cur) || '9999-12' }))
+      .sort((a, c) => a.due < c.due ? -1 : 1);
+    let rest = betrag;
+    rows.forEach(r => { r.bisher = UU.round2(filled[r.posKey] || 0); r.offen = Math.max(0, UU.round2(r.jahr - r.bisher)); r.jetzt = UU.round2(Math.min(r.offen, Math.max(0, rest))); rest -= r.jetzt; });
+    const rp = restPos(b, quelleName);
+    return { rows, rest: UU.round2(rest), quelle: Q, restZiel: rp ? posKonto(rp) : null, restPos: rp };
+  }
+
+  /** Automatische Überweisungs-Aufgaben für periodische Sondereinkommen, die nur auf externe Konten gehen */
+  function autoAufgaben(d) {
+    const today = UU.todayISO(), cur = UU.monthKey(today), b = activeBudget(d, today);
+    if (!b) return [];
+    const out = [], done = d.aufgabenErledigt || {};
+    for (const Q of quellen(b)) {
+      const rp = Q.frei > 0.5 ? restPos(b, Q.name) : null;
+      const teile = [...Q.zuteil, ...(rp ? [{ p: rp, betrag: Q.frei }] : [])];
+      if (Q.unregelmaessig || !teile.length || teile.some(x => posKonto(x.p)?.art === 'topf')) continue;
+      for (const mk of [UU.addMonths(cur, -1), cur]) {
+        if (!isDue(Q.q, mk)) continue;
+        const agg = {};
+        teile.forEach(x => { const k = posKonto(x.p); const n = k ? (externById(d, k.id)?.name || '?') : '?'; agg[n] = (agg[n] || 0) + x.betrag; });
+        Object.entries(agg).forEach(([ziel, betrag]) => { const key = `${Q.name}|${mk}|${ziel}`; out.push({ key, auto: true, datum: `${mk}-25`, quelle: Q.name, ziel, betrag: UU.round2(betrag), text: `${Q.name}: überweisen`, erledigt: !!done[key] }); });
+      }
+    }
+    return out;
+  }
+  const offeneAufgaben = d => [...(d.aufgaben || []), ...autoAufgaben(d)].filter(a => !a.erledigt);
+
+  /** Budgetrechnung: effektive Monatsrechnung, Sondereinnahmen, Jahresrechnung, Monatsverlauf */
+  function budgetRechnung(d, b, jahr = null) {
+    const Y = jahr || (b.status === 'entwurf' && b.gueltigAb ? b.gueltigAb.slice(0, 4) : UU.todayISO().slice(0, 4));
+    const einPos = b.positionen.filter(p => p.gruppe === 'einkommen' && !p.unregelmaessig && (p.intervall || 1) === 1).map(p => ({ p, betrag: p.betrag }));
+    const einMonat = UU.round2(UU.sum(einPos, x => x.betrag));
+    const gruppen = GRUPPEN.filter(([g]) => g !== 'einkommen').map(([g, l]) => {
+      const kIdx = p => { const k = posKonto(p); if (!k) return 2000; const i = k.art === 'topf' ? d.toepfe.findIndex(t => t.id === k.id) : 1000 + d.extern.findIndex(x => x.id === k.id); return i < 0 ? 1999 : i; };
+      const pos = b.positionen.filter(p => (p.gruppe || 'rueckstellung') === g).map((p, i) => [p, i]).sort((a, c) => kIdx(a[0]) - kIdx(c[0]) || a[1] - c[1]).map(x => x[0]).map(p => ({ p, betrag: UU.round2(monatlichFinanziert(p)), voll: UU.round2(jahresBetrag(p) / 12) })).filter(x => x.voll > 0 || x.betrag > 0);
+      return { g, l, pos, summe: UU.round2(UU.sum(pos, x => x.betrag)) };
+    });
+    const ausMonat = UU.round2(UU.sum(gruppen, x => x.summe));
+    const K = kontenaufteilung(d, b);
+    const rest = K.rest && K.rest.betrag > 0 && einMonat - ausMonat > 0 ? { p: K.rest.p, betrag: K.rest.betrag } : null;
+    // Aufrundung der Daueraufträge (fliesst zusätzlich in die Töpfe/Konten) – damit Budget und Kontenaufteilung gleich rechnen
+    const aufrundung = UU.round2(Math.max(0, einMonat - ausMonat - (rest ? rest.betrag : 0) - K.restLohnkonto));
+    const saldoMonat = UU.round2(einMonat - ausMonat - (rest ? rest.betrag : 0) - aufrundung);
+    const Q = quellen(b).map(q => {
+      const rp = restPos(b, q.name), restJ = rp && q.frei > 0 ? q.frei : 0;
+      const monate = q.unregelmaessig ? [] : Array.from({ length: 12 }, (_, i) => `${Y}-${String(i + 1).padStart(2, '0')}`).filter(mk => isDue(q.q, mk));
+      return { ...q, restPos: rp, restJahr: UU.round2(restJ), offen: UU.round2(q.frei - restJ), monate };
+    });
+    const sumQ = f => UU.round2(UU.sum(Q, f));
+    const jahrR = {
+      einRegel: UU.round2(einMonat * 12), einSonder: sumQ(q => q.jahr),
+      ausMonat: UU.round2(ausMonat * 12), ausSonder: sumQ(q => q.verplant),
+      rest: UU.round2((rest ? rest.betrag * 12 : 0) + sumQ(q => q.restJahr)),
+      aufrundung: UU.round2(aufrundung * 12),
+    };
+    jahrR.ein = UU.round2(jahrR.einRegel + jahrR.einSonder);
+    jahrR.aus = UU.round2(jahrR.ausMonat + jahrR.ausSonder);
+    jahrR.saldo = UU.round2(jahrR.ein - jahrR.aus - jahrR.rest - jahrR.aufrundung);
+    jahrR.proGruppe = gruppen.map(gr => ({ g: gr.g, l: gr.l, betrag: UU.round2(UU.sum(b.positionen.filter(p => (p.gruppe || 'rueckstellung') === gr.g), jahresBetrag)) }));
+    // Monatsverlauf (Sicht Lohnkonto): periodische Quellen im Eingangsmonat, unregelmässige separat
+    const monate = Array.from({ length: 12 }, (_, i) => {
+      const mk = `${Y}-${String(i + 1).padStart(2, '0')}`;
+      let ein = einMonat, aus = ausMonat, rst = rest ? rest.betrag : 0;
+      Q.filter(q => !q.unregelmaessig && q.monate.includes(mk)).forEach(q => { const f = (q.q.intervall || 12) / 12; ein += q.q.betrag; aus += q.verplant * f; rst += q.restJahr * f; });
+      return { mk, ein: UU.round2(ein), aus: UU.round2(aus), rest: UU.round2(rst), aufrundung, saldo: UU.round2(ein - aus - rst - aufrundung) };
+    });
+    const unr = Q.filter(q => q.unregelmaessig);
+    const unregel = unr.length ? { ein: sumQ(q => q.unregelmaessig ? q.jahr : 0), aus: sumQ(q => q.unregelmaessig ? q.verplant : 0), rest: sumQ(q => q.unregelmaessig ? q.restJahr : 0) } : null;
+    if (unregel) unregel.saldo = UU.round2(unregel.ein - unregel.aus - unregel.rest);
+    return { Y, einPos, einMonat, gruppen, ausMonat, rest, aufrundung, saldoMonat, rundung: UU.round2(K.restLohnkonto), quellen: Q, jahr: jahrR, monate, unregel };
+  }
+
+  /* ---- Budget-Gruppen, Kontenaufteilung, Daueraufträge ---- */
+  const GRUPPEN = [['einkommen', 'Einkommen'], ['monatlich', 'Monatliche Auslagen'], ['rueckstellung', 'Rückstellungen (Zahlungen & Rückstellungen)'], ['schulden', 'Schulden & Leasing']];
+  const NOTEN = [200, 100, 50, 20, 10];
+  const posKonto = p => p.konto || (p.topfId ? { art: 'topf', id: p.topfId } : null);
+  const monatsAnteil = p => (p.betrag || 0) / (p.intervall || 1);
+  const lohnkontoId = d => d.settings.lohnkonto || d.extern.find(x => /lohn/i.test(x.name))?.id || null;
+  const rund = (d, v) => { const r = +d.settings.rundung || 1; return Math.ceil(Math.round(v * 100) / 100 / r - 1e-9) * r; };
+
+  const KLASSEN = [['bedarf', 'Grundbedürfnis', 50], ['wunsch', 'Wunsch', 30], ['sparen', 'Sparen', 20]];
+  function klasseRaten(p) {
+    const n = UU.norm(p.bezeichnung);
+    if (/spar|säule|3a|vorsorge|anlage|invest|reserve/.test(n)) return 'sparen';
+    if (/ferien|freizeit|hobb|verein|streaming|netflix|disney|spotify|kino|restaurant|ausgang|software|zeitung|motorrad|\bmc\b|mitglied|sackgeld|fitness|geschenk|anschaff/.test(n)) return 'wunsch';
+    return 'bedarf';
+  }
+  /** 50/30/20-Analyse: Ist-Anteile am Einkommen vs. Ziel */
+  function regel503020(d, b) {
+    const q = d.settings.quote || { bedarf: 50, wunsch: 30, sparen: 20 };
+    const ein = UU.sum(b.positionen.filter(p => p.gruppe === 'einkommen'), p => jahresBetrag(p) / 12);
+    const m = { bedarf: 0, wunsch: 0, sparen: 0 };
+    b.positionen.filter(p => p.gruppe !== 'einkommen').forEach(p => { m[p.klasse || klasseRaten(p)] += jahresBetrag(p) / 12; });
+    const rp = restPos(b, 'monatlich'), rm = rp ? restMonat(d, b) : 0;
+    if (rm > 0) m[rp.klasse || klasseRaten(rp)] += rm;
+    quellen(b).forEach(q => { const qp = q.frei > 0 ? restPos(b, q.name) : null; if (qp) m[qp.klasse || klasseRaten(qp)] += q.frei / 12; });
+    const ueb = ein - m.bedarf - m.wunsch - m.sparen, uebSp = d.settings.ueberschussSparen !== false;
+    const rows = KLASSEN.map(([k, l]) => {
+      const ist = m[k] + (k === 'sparen' && uebSp ? Math.max(0, ueb) : 0), ziel = ein * (q[k] ?? 0) / 100;
+      const pct = ein ? ist / ein * 100 : 0;
+      return { k, l, ist: UU.round2(ist), pct, zielPct: q[k] ?? 0, ziel: UU.round2(ziel), diff: UU.round2(ist - ziel), diffPct: pct - (q[k] ?? 0),
+        schlecht: k === 'sparen' ? ist < ziel - 0.5 : ist > ziel + 0.5 };
+    });
+    return { ein: UU.round2(ein), rows, ueberschuss: UU.round2(ueb), uebSp, quote: q, rest: rm > 0 ? { p: rp, betrag: rm } : null };
+  }
+  function budgetSummen(b) {
+    const ein = UU.sum(b.positionen.filter(p => p.gruppe === 'einkommen'), p => jahresBetrag(p) / 12);
+    const einRegel = UU.sum(b.positionen.filter(p => p.gruppe === 'einkommen' && !p.unregelmaessig && (p.intervall || 1) === 1), p => p.betrag);
+    const aus = UU.sum(b.positionen.filter(p => p.gruppe !== 'einkommen'), p => jahresBetrag(p) / 12);
+    const proGruppe = {}; GRUPPEN.forEach(([g]) => proGruppe[g] = UU.round2(UU.sum(b.positionen.filter(p => (p.gruppe || 'rueckstellung') === g), monatsAnteil)));
+    return { ein: UU.round2(ein), einRegel: UU.round2(einRegel), aus: UU.round2(aus), saldo: UU.round2(ein - aus), proGruppe };
+  }
+
+  /** Kontenaufteilung: welche Beträge müssen monatlich vom Lohnkonto wohin? */
+  function kontenaufteilung(d, b) {
+    const lohn = lohnkontoId(d);
+    const ziele = new Map();
+    const ziel = (key, name, art) => ziele.get(key) || ziele.set(key, { key, name, art, exakt: 0, bar: 0, positionen: [], toepfe: {} }).get(key);
+    const direkt = { exakt: 0, positionen: [] }, barPos = [];
+    for (const p of b.positionen) {
+      if (p.gruppe === 'einkommen') continue;
+      const k = posKonto(p), m = monatlichFinanziert(p), bar = Math.min(+p.bar || 0, m);
+      if (bar > 0) barPos.push({ p, bar });
+      if (!k) continue;
+      if (k.art === 'topf') {
+        const z = ziel('zr', d.settings.kontoName || 'Zahlungen & Rückstellungen', 'zr');
+        z.exakt += m; z.positionen.push(p); z.toepfe[k.id] = (z.toepfe[k.id] || 0) + m;
+      } else if (k.id === lohn) { direkt.exakt += m - bar; direkt.positionen.push(p); }
+      else { const x = externById(d, k.id); const z = ziel(k.id, x?.name || '?', 'extern'); z.exakt += m; z.bar += bar; z.positionen.push(p); }
+    }
+    const list = [...ziele.values()].map(z => {
+      if (z.art === 'zr') { z.toepfeRund = Object.fromEntries(Object.entries(z.toepfe).sort((a, c) => d.toepfe.findIndex(t => t.id === a[0]) - d.toepfe.findIndex(t => t.id === c[0])).map(([t, v]) => [t, Math.ceil(v)])); z.dauerauftrag = rund(d, UU.sum(Object.values(z.toepfeRund))); }
+      else z.dauerauftrag = Math.max(0, rund(d, z.exakt - z.bar));
+      z.exakt = UU.round2(z.exakt); return z;
+    });
+    const ord = z => z.art === 'zr' ? -1 : d.extern.findIndex(x => x.id === z.key);
+    list.sort((a, b) => ord(a) - ord(b));
+    const barTotal = UU.round2(UU.sum(barPos, x => x.bar));
+    barPos.forEach(x => { x.noten = x.p.barNoten || {}; x.summe = UU.sum(NOTEN, n => n * (+x.noten[n] || 0)); x.ok = Math.abs(x.summe - x.bar) < 0.01; });
+    const noten = {}; NOTEN.forEach(n => noten[n] = UU.sum(barPos, x => +x.noten[n] || 0));
+    const notenSumme = UU.sum(NOTEN, n => n * noten[n]);
+    const sum = budgetSummen(b);
+    let totalDA = UU.sum(list, z => z.dauerauftrag);
+    // Budgetüberschuss an den markierten Restempfänger (geschlossenes Budget)
+    const rp = restPos(b, 'monatlich'), rk = rp ? posKonto(rp) : null;
+    let rest = null;
+    const frei = sum.einRegel - totalDA - barTotal - direkt.exakt;
+    if (rp && rk && !(rk.art === 'extern' && rk.id === lohn)) {
+      // Restempfänger nimmt alles bis auf Rappen (ganze Franken) – so bleibt auf dem Lohnkonto nichts liegen
+      const betrag = Math.max(0, Math.floor(frei + 1e-9));
+      rest = { p: rp, betrag };
+      if (betrag > 0) {
+        let z;
+        if (rk.art === 'topf') { z = list.find(x => x.art === 'zr'); if (!z) { z = { key: 'zr', name: d.settings.kontoName || 'Zahlungen & Rückstellungen', art: 'zr', exakt: 0, bar: 0, positionen: [], toepfe: {}, toepfeRund: {}, dauerauftrag: 0 }; list.unshift(z); } z.toepfeRund[rk.id] = (z.toepfeRund[rk.id] || 0) + betrag; z.toepfe[rk.id] = (z.toepfe[rk.id] || 0) + betrag; }
+        else { z = list.find(x => x.key === rk.id); if (!z) { z = { key: rk.id, name: externById(d, rk.id)?.name || '?', art: 'extern', exakt: 0, bar: 0, positionen: [rp], toepfe: {}, dauerauftrag: 0 }; list.push(z); } }
+        z.dauerauftrag += betrag; z.rest = betrag; totalDA += betrag;
+        list.sort((a, b) => ord(a) - ord(b));
+      }
+    }
+    return { lohn, ziele: list, direkt: { exakt: UU.round2(direkt.exakt), positionen: direkt.positionen }, bar: { total: barTotal, positionen: barPos, noten, notenSumme }, rest,
+      summen: sum, totalAbgang: UU.round2(totalDA + barTotal + direkt.exakt), restLohnkonto: UU.round2(sum.einRegel - totalDA - barTotal - direkt.exakt) };
+  }
+  function notenVorschlag(betrag) {
+    let rest = Math.round(betrag); const out = { 200: 0, 100: 0, 50: 0, 20: 0, 10: 0 };
+    out[100] = Math.floor(rest * 0.6 / 100); rest -= out[100] * 100;
+    out[50] = Math.floor(rest * 0.6 / 50); rest -= out[50] * 50;
+    out[20] = Math.floor(rest / 20); rest -= out[20] * 20;
+    out[10] = Math.ceil(rest / 10);
+    return out;
+  }
+  function sollDauerauftraege(d, b) {
+    if (!b) return {};
+    const k = kontenaufteilung(d, b), m = {};
+    k.ziele.forEach(z => { if (z.dauerauftrag > 0) m[z.key] = z.dauerauftrag; });
+    if (k.bar.total > 0) m.bar = Math.round(k.bar.total);
+    return m;
+  }
+  const daName = (d, key) => key === 'zr' ? (d.settings.kontoName || 'Zahlungen & Rückstellungen') : key === 'bar' ? 'Bargeldbezug' : (externById(d, key)?.name || '?');
+  /** Offene Anpassungen der Daueraufträge (bis manuell bestätigt) */
+  function pendenzen(d) {
+    const today = UU.todayISO(), out = [];
+    const da = d.dauerauftraege || { stand: {}, terminiert: {} };
+    const stand = da.stand || {}, term = da.terminiert || {};
+    const aktiv = activeBudget(d, today);
+    const soll = sollDauerauftraege(d, aktiv);
+    const sist = sistierungen(d, soll), war = da.sistiert || {};
+    for (const k in sist) soll[k] = 0;
+    const keys = new Set([...Object.keys(stand), ...Object.keys(soll)]);
+    for (const k of keys) {
+      const a = stand[k] || 0, n = soll[k] || 0;
+      if (Math.abs(a - n) < 0.01) continue;
+      const typ = sist[k] && !n ? 'sistieren' : war[k] && n && !a ? 'reaktivieren' : !a ? 'neu' : !n ? 'entfällt' : 'ändern';
+      out.push({ key: k, name: daName(d, k), alt: a, neu: n, ab: null, budget: aktiv, typ, grund: sist[k] ? `bis ${sistGrund(sist[k])} (offen ${UU.chf(sist[k].offen)})` : '' });
+    }
+    // künftig aktive Budgets
+    const zuk = d.budgets.filter(b => b.status === 'aktiv' && b.gueltigAb > today).sort((a, b) => a.gueltigAb < b.gueltigAb ? -1 : 1);
+    let prev = soll;
+    for (const b of zuk) {
+      const s2 = sollDauerauftraege(d, b);
+      for (const k of new Set([...Object.keys(prev), ...Object.keys(s2)])) {
+        const a = prev[k] || 0, n = s2[k] || 0;
+        if (Math.abs(a - n) >= 0.01) out.push({ key: k, name: daName(d, k), alt: a, neu: n, ab: b.gueltigAb, budget: b, typ: !a ? 'neu' : !n ? 'entfällt' : 'ändern', terminiert: !!term[b.id + '|' + k] });
+      }
+      prev = s2;
+    }
+    return out;
+  }
+  /** Gesamter Kontostand «Zahlungen & Rückstellungen» (Summe aller Töpfe) */
+  const kontostand = (d, upTo = UU.todayISO()) => UU.round2(UU.sum(Object.values(balances(d, upTo))));
+  /** Schuldentopf: Saldo = −Restschuld; Tilgung über die monatliche Budget-Einlage */
+  function schuldInfo(d, t, budget = activeBudget(d)) {
+    const today = UU.todayISO(), cur = UU.monthKey(today);
+    const s = balances(d, today)[t.id] || 0, rest = UU.round2(Math.max(0, -s));
+    let rate = budget ? contribution(budget, t.id, d) : 0;
+    const umleitung = rest > 0.004 && t.extern && budget ? (sollDauerauftraege(d, budget)[t.extern] || 0) : 0;
+    rate = UU.round2(rate + umleitung);
+    const diesenMonat = d.buchungen.some(b => b.topfId === t.id && b.typ === 'einlage' && UU.monthKey(b.datum) === cur && b.detail !== 'Anfangssaldo');
+    const monate = rest > 0.004 && rate > 0 ? Math.ceil(rest / rate - 1e-9) : 0;
+    const bis = rest > 0.004 && rate > 0 ? UU.addMonths(cur, monate - (diesenMonat ? 0 : 1)) : null;
+    return { saldo: UU.round2(s), rest, rate, umleitung, monate, bis };
+  }
+  /** Wie viel kann ein Topf jetzt zurückzahlen? min(offen, Topf-Saldo, verbleibender Kontostand) */
+  function rueckzahlbar(d, topfId, offen, bereitsVerplant = 0) {
+    const s = Math.max(0, balances(d)[topfId] || 0), k = Math.max(0, kontostand(d) - bereitsVerplant);
+    const b = Math.max(0, Math.min(offen, s, k));
+    return { betrag: UU.round2(b), topf: s, konto: k, begrenzt: b < offen - 0.004, durchKonto: k < Math.min(offen, s) };
+  }
+  /** Rückzahlungsempfehlungen: nur was der Topf bis in 12 Monaten nicht mehr braucht (Prognose) und was der
+   *  Gesamtkontostand über der Mindestreserve zulässt */
+  function rueckzahlungsVorschlaege(d) {
+    const out = []; let verplant = 0;
+    const reserve = +(d.settings.rueckReserve ?? 500) || 0;
+    const gesamt = kontostand(d);
+    const bis = UU.lastDayOfMonth(UU.addMonths(UU.monthKey(UU.todayISO()), 12));
+    for (const t of d.toepfe.filter(x => !x.archiviert && x.typ !== 'verrechnung' && x.typ !== 'schuld')) {
+      const vs = topfVorschuesse(d, t.id); if (vs.schuld <= 0) continue;
+      const saldo = Math.max(0, balances(d)[t.id] || 0);
+      let frei = saldo;
+      try { const f = forecast(d, t.id, bis, null); frei = Math.max(0, Math.min(saldo, f.min)); } catch (e) { }
+      const konto = Math.max(0, gesamt - reserve - verplant);
+      const b = Math.min(vs.schuld, frei, konto);
+      const betrag = Math.floor(b / 50) * 50; if (betrag < 50) continue;
+      verplant += betrag;
+      out.push({ topf: t, schuld: vs.schuld, betrag, verfuegbar: Math.min(frei, konto), begrenzt: konto < Math.min(vs.schuld, frei) });
+    }
+    return out;
+  }
+  /** Offene Vorschüsse an externe Konten mit sistiertem Dauerauftrag: key -> { v, offen, normal } */
+  const sistGrund = e => e.v ? `«${e.v.text}» zurückbezahlt ist` : `Topf «${e.toepfe.map(t => t.name).join('», «')}» wieder ausgeglichen ist`;
+  /** Diesen Monat bereits umgeleitet bzw. verschoben? (Schuldentopf mit externem Konto) */
+  const umleitungMonat = (d, t, mk) => d.buchungen.some(b => b.topfId === t.id && b.umleitung && UU.monthKey(b.datum) === mk);
+  function sistierungen(d, soll = null) {
+    const S = soll || sollDauerauftraege(d, activeBudget(d)), out = {};
+    for (const v of d.vorschuesse || []) {
+      if (!v.sistieren || v.an?.art !== 'extern') continue;
+      const o = vorschussOffen(v); if (o <= 0.004) continue;
+      const e = out[v.an.id] || { v, offen: 0, normal: S[v.an.id] || 0, vs: [], toepfe: [] };
+      e.offen = UU.round2(e.offen + o); e.vs.push(v); out[v.an.id] = e;
+    }
+    // Schuldentöpfe, die ein externes Konto vertreten: Dauerauftrag ruht, solange der Topf im Minus ist
+    const bal = balances(d);
+    for (const t of d.toepfe) {
+      if (t.archiviert || t.typ !== 'schuld' || !t.extern || !externById(d, t.extern)) continue;
+      const o = UU.round2(-(bal[t.id] || 0)); if (o <= 0.004) continue;
+      const e = out[t.extern] || { v: null, offen: 0, normal: S[t.extern] || 0, vs: [], toepfe: [] };
+      e.offen = UU.round2(e.offen + o); e.toepfe.push(t); out[t.extern] = e;
+    }
+    return out;
+  }
+  /** Was ein neues Budget N vom aktiven Budget übernehmen muss: laufende Rückzahlungen (Schuldentöpfe) und Sistierungen */
+  function budgetUebernahme(d, N) {
+    const A = activeBudget(d), out = []; if (!A || !N || A === N) return out;
+    const startMk = UU.monthKey(N.gueltigAb && N.gueltigAb > UU.todayISO() ? N.gueltigAb : UU.todayISO());
+    const kid = p => { const k = posKonto(p); return k ? k.art + ':' + k.id : ''; };
+    const fehlt = pa => !N.positionen.some(q => q.gruppe !== 'einkommen' && UU.norm(q.bezeichnung) === UU.norm(pa.bezeichnung) && kid(q) === kid(pa) && Math.abs(jahresBetrag(q) - jahresBetrag(pa)) < 0.5);
+    for (const t of d.toepfe.filter(t => !t.archiviert && t.typ === 'schuld')) {
+      const S = schuldInfo(d, t, A); if (S.rest <= 0.004 || (S.bis && S.bis < startMk)) continue;
+      if (contribution(N, t.id, d) >= contribution(A, t.id, d) - 0.5) continue;
+      const pos = A.positionen.filter(p => p.gruppe !== 'einkommen' && p.topfId === t.id && fehlt(p));
+      if (pos.length) out.push({ art: 'rueck', key: 't:' + t.id, name: t.name, pos, rest: S.rest, bis: S.bis,
+        text: `Rückzahlung «${t.name}»: offen ${UU.chf(S.rest)}${S.bis ? `, voraussichtlich bis ${UU.fmtMonth(S.bis)}` : ''}` });
+    }
+    const SIS = sistierungen(d), SA = sollDauerauftraege(d, A), SN = sollDauerauftraege(d, N);
+    for (const k in SIS) {
+      if ((SN[k] || 0) >= (SA[k] || 0) - 0.5) continue;
+      const pos = A.positionen.filter(p => p.gruppe !== 'einkommen' && posKonto(p)?.art === 'extern' && posKonto(p).id === k && fehlt(p));
+      const n = externById(d, k)?.name || '?';
+      if (pos.length) out.push({ art: 'sist', key: 'x:' + k, name: n, pos, rest: SIS[k].offen,
+        text: `Sistierung «${n}»: Dauerauftrag ${UU.chf(SA[k] || 0)} / Mt. wird umgeleitet, bis ${UU.chf(SIS[k].offen)} zurückbezahlt sind` });
+    }
+    return out;
+  }
+  /** Gültigkeitsende eines Budgets (Tag vor dem Start der nächsten Version) */
+  function budgetBis(d, b) {
+    if (!b || b.status !== 'aktiv' || !b.gueltigAb) return null;
+    const n = d.budgets.filter(x => x.status === 'aktiv' && x.gueltigAb > b.gueltigAb).sort((a, c) => a.gueltigAb < c.gueltigAb ? -1 : 1)[0];
+    if (!n) return null;
+    const dt = UU.parseISO(n.gueltigAb); dt.setDate(dt.getDate() - 1); return UU.iso(dt);
+  }
+  /** Historie einer Position über alle Budgets */
+  function positionsHistorie(d, p) {
+    const same = x => x.kategorieId === p.kategorieId && UU.norm(x.bezeichnung) === UU.norm(p.bezeichnung);
+    const rows = d.budgets.map(b => ({ b, p: b.positionen.find(same) || null }))
+      .sort((a, b) => (a.b.status === 'entwurf') - (b.b.status === 'entwurf') || ((a.b.gueltigAb || '') < (b.b.gueltigAb || '') ? -1 : 1));
+    return rows;
+  }
+
+  return { budgetUebernahme, budgetBis, sonderZufluss, istMonatseingang, detailOf, schuldInfo, umleitungMonat, sistGrund, kontostand, rueckzahlbar, rueckzahlungsVorschlaege, sistierungen, budgetRechnung, restPos, restMonat, autoAufgaben, offeneAufgaben, sonderJahr, monatlichFinanziert, nextDue, quellen, finanzierungsCheck, serienPos, optUnregelmaessig, finanzierungsVorschlag, eingangVerteilung, KLASSEN, klasseRaten, regel503020, GRUPPEN, NOTEN, posKonto, monatsAnteil, lohnkontoId, budgetSummen, kontenaufteilung, notenVorschlag, sollDauerauftraege, daName, pendenzen, positionsHistorie, topfById, katById, externById, partyName, balances, monthEndSeries, vorschussOffen, topfVorschuesse,
+    activeBudget, budgetForMonth, isDue, istVerteilt, sollImMonat, posSchaetzung, erwarteteZahlung, budgetPos, istPausiert, serieLaeuft, serieBuchungen, prognoseArt, serienPos, findSerie, serienInfo, detectPatterns, abgleich, contribution, jahresBetrag, rhythmusText, forecast, faelligkeiten,
+    budgetSollJahr, ausgabenJeKat, hints };
+})();
+
+
+/* ===== Speicherung: Datenordner, Verschlüsselung, Backups ===== */
+'use strict';
+
+const Store = (() => {
+  const FILE = 'haushaltsbuch.json';
+  const BACKUP_DIR = 'backups', MOBIL = 'haushaltsbuch-mobil.json';
+  const st = { mode: 'none', dir: null, password: null, raw: null, dk: null, wrap: null, rec: null, lastModified: null, folderName: '',
+    sitzungsBackup: false, dir2: null, dir2Name: '', zweitErledigt: false, zweitLetzte: null, geprueft: null };
+  const supported = () => typeof window !== 'undefined' && 'showDirectoryPicker' in window;
+
+  /* --- IndexedDB für den Ordner-Handle --- */
+  function idb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('haushaltsbuch', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  async function idbGet(k) { try { const db = await idb(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch { return null; } }
+  async function idbSet(k, v) { try { const db = await idb(); await new Promise(res => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = res; }); } catch { /* egal */ } }
+
+  /* --- Krypto ---
+   * Format v2: ein zufälliger Datenschlüssel verschlüsselt die Daten (AES-256-GCM).
+   * Er ist zweimal «eingepackt»: mit dem Passwort und optional mit dem Wiederherstellungsschlüssel (je PBKDF2-SHA256).
+   * v1-Dateien (Schlüssel direkt aus dem Passwort) werden weiterhin gelesen und beim nächsten Speichern umgestellt. */
+  const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const ITER = 600000, ITER_V1 = 310000;
+  const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+  async function pbkdf(pw, salt, iter) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  const aesKey = raw => crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  const aesEnc = async (key, bytes) => { const iv = rnd(12); return { iv: b64(iv), data: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes)) }; };
+  const aesDec = async (key, iv, data) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, key, unb64(data)));
+  async function einpacken(geheim, raw) { const salt = rnd(16); const k = await pbkdf(geheim, salt, ITER); return { salt: b64(salt), iter: ITER, ...(await aesEnc(k, raw)) }; }
+  async function auspacken(geheim, w) { return aesDec(await pbkdf(geheim, unb64(w.salt), w.iter), w.iv, w.data); }
+  async function ensureKeys() {
+    if (!st.raw) { st.raw = rnd(32); st.dk = await aesKey(st.raw); st.wrap = null; st.rec = null; }
+    if (!st.wrap) st.wrap = await einpacken(st.password, st.raw);
+  }
+  async function encrypt(text) {
+    await ensureKeys();
+    const c = await aesEnc(st.dk, new TextEncoder().encode(text));
+    return JSON.stringify({ format: 'haushaltsbuch-verschluesselt', v: 2, kdf: 'PBKDF2-SHA256', stand: new Date().toISOString(), wrap: st.wrap, ...(st.rec ? { rec: st.rec } : {}), iv: c.iv, data: c.data });
+  }
+  const isEncrypted = obj => obj && obj.format === 'haushaltsbuch-verschluesselt';
+  /** Entschlüsseln; adopt=false lässt den Zustand unverändert (z. B. Backup prüfen) */
+  async function decrypt(env, pw, { adopt = true } = {}) {
+    if (env.v === 2) {
+      const raw = await auspacken(pw, env.wrap), dk = await aesKey(raw);
+      const pt = await aesDec(dk, env.iv, env.data);
+      if (adopt) { st.password = pw; st.raw = raw; st.dk = dk; st.wrap = env.wrap.iter < ITER ? null : env.wrap; st.rec = env.rec || null; }
+      return JSON.parse(new TextDecoder().decode(pt));
+    }
+    const key = await pbkdf(pw, unb64(env.salt), env.iter || ITER_V1);
+    const pt = await aesDec(key, env.iv, env.data);
+    if (adopt) { st.password = pw; st.raw = null; st.dk = null; st.wrap = null; st.rec = null; }   // nächstes Speichern → Format v2
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  /** Mit dem Wiederherstellungsschlüssel öffnen; danach muss ein neues Passwort gesetzt werden */
+  async function decryptMitSchluessel(env, code) {
+    if (env.v !== 2 || !env.rec) throw new Error('Diese Datei hat keinen Wiederherstellungsschlüssel.');
+    const raw = await auspacken(normCode(code), env.rec), dk = await aesKey(raw);
+    const pt = await aesDec(dk, env.iv, env.data);
+    st.raw = raw; st.dk = dk; st.rec = env.rec; st.wrap = null; st.password = null;
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  /** Neuen Wiederherstellungsschlüssel erzeugen (ersetzt einen alten); gibt den Schlüssel zum Notieren zurück */
+  async function erstelleWiederherstellung() {
+    if (!st.password) throw new Error('Zuerst die Verschlüsselung einschalten.');
+    await ensureKeys();
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = rnd(25);
+    const code = [...r].map(x => A[x % 32]).join('').match(/.{5}/g).join('-');
+    st.rec = { ...(await einpacken(normCode(code), st.raw)), am: new Date().toISOString().slice(0, 10) };
+    return code;
+  }
+  /** Passwort setzen/ändern: der Datenschlüssel (und damit der Wiederherstellungsschlüssel) bleibt erhalten; null = Verschlüsselung aus */
+  function setPassword(pw) {
+    if (!pw) { st.password = null; st.raw = null; st.dk = null; st.wrap = null; st.rec = null; return; }
+    st.password = pw; st.wrap = null;
+  }
+
+  /* --- Ordner --- */
+  async function pickFolder() {
+    const dir = await window.showDirectoryPicker({ id: 'haushaltsbuch', mode: 'readwrite' });
+    st.dir = dir; st.folderName = dir.name; await idbSet('dir', dir);
+    return dir;
+  }
+  async function rememberedFolder() { const h = await idbGet('dir'); return h || null; }
+  async function useFolder(h) {
+    let p = await h.queryPermission({ mode: 'readwrite' });
+    if (p !== 'granted') p = await h.requestPermission({ mode: 'readwrite' });
+    if (p !== 'granted') throw new Error('Kein Zugriff auf den Ordner erteilt.');
+    st.dir = h; st.folderName = h.name;
+    return h;
+  }
+  async function readFile() {
+    try {
+      const fh = await st.dir.getFileHandle(FILE);
+      const f = await fh.getFile(); st.lastModified = f.lastModified;
+      return JSON.parse(await f.text());
+    } catch (e) { if (e.name === 'NotFoundError') return null; throw e; }
+  }
+  async function fileChangedExternally() {
+    if (!st.dir || st.lastModified === null) return false;
+    try { const f = await (await st.dir.getFileHandle(FILE)).getFile(); return f.lastModified !== st.lastModified; } catch { return false; }
+  }
+
+  async function serialize(data) {
+    const text = JSON.stringify(data);
+    return st.password ? encrypt(text) : JSON.stringify({ ...data, _stand: new Date().toISOString() }, null, 1);
+  }
+  /* --- Handy: Erfassungen vom Handy (Dateien «hhb-eingang_….json» im Zweitsicherungs- oder Datenordner) --- */
+  const EINGANG = /^hhb-eingang_.*\.json$/;
+  async function eingangLesen() {
+    const out = [];
+    for (const [ort, dir] of [['Zweitsicherung', st.dir2], ['Datenordner', st.dir]]) {
+      if (!dir) continue;
+      try { for await (const [n, h] of dir.entries()) {
+        if (h.kind !== 'file' || !EINGANG.test(n)) continue;
+        try { const env = JSON.parse(await (await h.getFile()).text());
+          let E;
+          if (env.format === 'haushaltsbuch-eingang' && env.iv) { if (!st.dk) throw new Error('Datei ist verschlüsselt, das Haushaltsbuch aber nicht'); E = JSON.parse(new TextDecoder().decode(await aesDec(st.dk, env.iv, env.data))); }
+          else if (env.format === 'haushaltsbuch-eingang') E = env.eintraege;
+          else continue;
+          out.push({ name: n, ort, dir, erstellt: env.erstellt, eintraege: E || [] });
+        } catch (e) { out.push({ name: n, ort, dir, fehler: e.name === 'OperationError' ? 'mit einem anderen Schlüssel verschlüsselt' : e.message, eintraege: [] }); }
+      } } catch (e) { console.warn('Eingang', e); }
+    }
+    return out;
+  }
+  async function eingangEntfernen(f) { try { await f.dir.removeEntry(f.name); } catch (e) { console.warn('Eingang löschen', e); } }
+
+  /** Aufbewahrung: die neuesten «keep» Stände + je Monat der neueste der letzten 24 Monate */
+  function behalten(names, keep, monate = 24) {
+    const sorted = names.slice().sort().reverse(), k = new Set(sorted.slice(0, keep)), mon = new Set();
+    for (const n of sorted) { const m = (n.match(/_(\d{4}-\d{2})-\d{2}/) || [])[1]; if (m && !mon.has(m) && mon.size < monate) { mon.add(m); k.add(n); } }
+    return sorted.filter(n => !k.has(n));
+  }
+  const stempel = (mitZeit = true) => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` + (mitZeit ? `_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}` : ''); };
+  async function backupCurrent(keep) {
+    try {
+      const fh = await st.dir.getFileHandle(FILE);
+      const text = await (await fh.getFile()).text();
+      const bdir = await st.dir.getDirectoryHandle(BACKUP_DIR, { create: true });
+      const w = await (await bdir.getFileHandle(`haushaltsbuch_${stempel()}.json`, { create: true })).createWritable();
+      await w.write(text); await w.close();
+      const names = [];
+      for await (const [n, h] of bdir.entries()) if (h.kind === 'file' && n.startsWith('haushaltsbuch_')) names.push(n);
+      behalten(names, keep).forEach(n => bdir.removeEntry(n).catch(() => { }));
+    } catch (e) { if (e.name !== 'NotFoundError') console.warn('Backup', e); }
+  }
+  /* --- Zweitsicherung (z. B. Google-Drive-Ordner oder USB-Stick) --- */
+  async function pickFolder2() { const h = await window.showDirectoryPicker({ id: 'hhb-zweit', mode: 'readwrite' }); st.dir2 = h; st.dir2Name = h.name; await idbSet('dir2', h); return h; }
+  async function removeFolder2() { st.dir2 = null; st.dir2Name = ''; await idbSet('dir2', null); }
+  /** Zugriff prüfen; mit anfragen=true (nur direkt nach einem Klick) wird die Erlaubnis erbeten */
+  async function zweitBereit(anfragen = false) {
+    const h = st.dir2 || await idbGet('dir2'); st.zweitLetzte = await idbGet('zweitLetzte');
+    if (!h) return 'keiner';
+    st.dir2Name = h.name;
+    try { let p = await h.queryPermission({ mode: 'readwrite' }); if (p !== 'granted' && anfragen) p = await h.requestPermission({ mode: 'readwrite' }); if (p === 'granted') { st.dir2 = h; return 'ok'; } } catch { }
+    st.dir2 = null; return 'gesperrt';
+  }
+  async function zweitKopie(text) {
+    if (!st.dir2) return null;
+    const name = `haushaltsbuch_${stempel(false)}.json`;
+    const w = await (await st.dir2.getFileHandle(name, { create: true })).createWritable(); await w.write(text); await w.close();
+    const names = []; for await (const [n, h] of st.dir2.entries()) if (h.kind === 'file' && /^haushaltsbuch_\d{4}-\d{2}-\d{2}\.json$/.test(n)) names.push(n);
+    behalten(names, 5).forEach(n => st.dir2.removeEntry(n).catch(() => { }));
+    st.zweitLetzte = new Date().toISOString(); await idbSet('zweitLetzte', st.zweitLetzte); st.zweitErledigt = true;
+    return name;
+  }
+
+  /** Speichern; force=true ignoriert externe Änderungen. Backup: einmal pro Sitzung vor der ersten Änderung (oder «jetzt») */
+  async function save(data, { force = false, backup = 'auto' } = {}) {
+    if (st.mode !== 'file' || !st.dir) return { ok: false, reason: 'kein-ordner' };
+    if (!force && await fileChangedExternally()) return { ok: false, reason: 'konflikt' };
+    const keep = data.settings?.backupKeep || 10;
+    if (backup === 'jetzt' || (backup === 'auto' && !st.sitzungsBackup)) { await backupCurrent(keep); st.sitzungsBackup = true; }
+    const text = await serialize(data);
+    const fh = await st.dir.getFileHandle(FILE, { create: true });
+    const w = await fh.createWritable();
+    await w.write(text); await w.close();
+    const f = await fh.getFile(); st.lastModified = f.lastModified;
+    // Kontrolle: Datei zurücklesen und (bei Verschlüsselung) testweise entschlüsseln
+    const back = await f.text();
+    if (back !== text) throw new Error('Kontrolle nach dem Speichern fehlgeschlagen (Datei weicht ab)');
+    const env = JSON.parse(back);
+    if (isEncrypted(env)) JSON.parse(new TextDecoder().decode(await aesDec(st.dk, env.iv, env.data)));
+    st.geprueft = new Date();
+    let zweit = null;
+    if (st.dir2) { try {
+      // Handy-Datei: bei jedem Speichern aktuell halten (fester Name, wird vom Handy geöffnet)
+      const mw = await (await st.dir2.getFileHandle(MOBIL, { create: true })).createWritable(); await mw.write(text); await mw.close();
+      if (!st.zweitErledigt) zweit = await zweitKopie(text);
+      st.mobilAm = new Date();
+    } catch (e) { console.warn('Zweitsicherung', e); st.dir2 = null; } }
+    return { ok: true, at: new Date(), zweit };
+  }
+  /** Backup testweise öffnen, ohne es zu laden */
+  async function pruefeBackup(name, pw) {
+    const obj = await readBackup(name);
+    const data = isEncrypted(obj) ? await decrypt(obj, pw, { adopt: false }) : obj;
+    return { buchungen: (data.buchungen || []).length, letzte: (data.buchungen || []).reduce((m, b) => b.datum > m ? b.datum : m, '') };
+  }
+  async function listBackups() {
+    if (!st.dir) return [];
+    try {
+      const bdir = await st.dir.getDirectoryHandle(BACKUP_DIR);
+      const out = [];
+      for await (const [n, h] of bdir.entries()) if (h.kind === 'file' && n.endsWith('.json')) { const f = await h.getFile(); out.push({ name: n, size: f.size, modified: f.lastModified }); }
+      return out.sort((a, b) => b.name.localeCompare(a.name));
+    } catch { return []; }
+  }
+  async function readBackup(name) {
+    const bdir = await st.dir.getDirectoryHandle(BACKUP_DIR);
+    return JSON.parse(await (await (await bdir.getFileHandle(name)).getFile()).text());
+  }
+
+  async function download(data, fileName, encrypted) {
+    const text = encrypted && st.password ? await encrypt(JSON.stringify(data)) : JSON.stringify(data, null, 1);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.download = fileName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function downloadText(text, fileName, type = 'text/csv') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + text], { type }));
+    a.download = fileName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  /** Datei (z. B. PDF-Beleg) in einen Unterordner des Datenordners schreiben; bei Namenskonflikt « (2)» usw. */
+  async function saveAttachment(sub, name, blob) {
+    if (st.mode !== 'file' || !st.dir) throw new Error('Kein Datenordner verbunden');
+    const dir = await st.dir.getDirectoryHandle(sub, { create: true });
+    const dot = name.lastIndexOf('.'), base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
+    let n = name, i = 2;
+    while (true) { try { await dir.getFileHandle(n); n = `${base} (${i++})${ext}`; } catch { break; } }
+    const w = await (await dir.getFileHandle(n, { create: true })).createWritable();
+    await w.write(blob); await w.close();
+    return { name: n, dir };
+  }
+  return { st, FILE, ITER, saveAttachment, encrypt, supported, pickFolder, rememberedFolder, useFolder, readFile, isEncrypted, decrypt, setPassword,
+    decryptMitSchluessel, erstelleWiederherstellung, pickFolder2, removeFolder2, zweitBereit, pruefeBackup, eingangLesen, eingangEntfernen, MOBIL, aesDec, aesEnc,
+    save, listBackups, readBackup, backupCurrent, download, downloadText };
+})();
+
+/* ===== Haushaltsbuch mobil: Ansicht + Schnellerfassung =====
+ * Liest die verschlüsselte Handy-Datei (haushaltsbuch-mobil.json, vom PC in den Zweitsicherungs-Ordner geschrieben),
+ * entschlüsselt sie nur auf dem Gerät und rechnet mit denselben Modulen wie der PC (Calc).
+ * Neue Buchungen bleiben verschlüsselt auf dem Gerät und werden als «hhb-eingang_….json» an den PC übertragen. */
+'use strict';
+const M = { env: null, name: '', data: null, pend: [], view: 'home', topf: null, q: '', ftopf: null, typ: 'ausgabe', maxStand: null, err: '' };
+const $m = (s, r = document) => r.querySelector(s), $$m = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = U.esc;
+const IC = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  file: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  col: '<rect x="7" y="3" width="10" height="18" rx="2"/>',
+  cols: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M11 4v16"/>'
+};
+const ico = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+function toast(t) { const b = $m('#toasts'), e = document.createElement('div'); e.className = 'm-toast'; e.textContent = t; b.appendChild(e); setTimeout(() => e.remove(), 3200); }
+
+/* --- Gerätespeicher (IndexedDB): verschlüsselte Datei, verschlüsselte Erfassungen, zuletzt gesehener Stand --- */
+const DB = (() => {
+  let dbp = null;
+  const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('hhb-mobil', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const get = async k => { try { const d = await db(); return await new Promise(res => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result ?? null); q.onerror = () => res(null); }); } catch { return null; } };
+  const set = async (k, v) => { try { const d = await db(); await new Promise(res => { const t = d.transaction('kv', 'readwrite'); v === null ? t.objectStore('kv').delete(k) : t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = res; }); return true; } catch { return false; } };
+  return { get, set };
+})();
+
+/* --- Stand der Datei --- */
+const standVon = env => env?.stand || env?._stand || null;
+function standText(iso) {
+  if (!iso) return 'unbekannt';
+  const d = new Date(iso), h = (Date.now() - d) / 36e5;
+  const wann = d.toLocaleString('de-CH', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const rel = h < 1 ? 'vor weniger als 1 Std.' : h < 24 ? `vor ${Math.round(h)} Std.` : `vor ${Math.round(h / 24)} Tag${Math.round(h / 24) === 1 ? '' : 'en'}`;
+  return `${wann} (${rel})`;
+}
+/** Warnstufe: rot = älter als ein früher geöffneter Stand, alt = älter als 3 Tage */
+function standWarnung() {
+  const s = standVon(M.env); if (!s) return { cls: 'alt', t: 'Der Datenstand ist unbekannt.' };
+  if (M.maxStand && s < M.maxStand) return { cls: 'rot', t: `Achtung: älterer Datenstand als zuletzt auf diesem Handy (${standText(M.maxStand)}). Vermutlich ist Google Drive noch nicht synchronisiert – Datei später neu laden.` };
+  const tage = (Date.now() - new Date(s)) / 864e5;
+  if (tage > 3) return { cls: 'alt', t: `Datenstand ist ${Math.floor(tage)} Tage alt. Neuere Buchungen vom PC fehlen hier, bis das Haushaltsbuch am PC geöffnet und gespeichert wurde.` };
+  return null;
+}
+
+/* --- Datei laden / entsperren --- */
+async function dateiGewaehlt(file) {
+  M.demo = false;
+  try {
+    const text = await file.text(), env = JSON.parse(text);
+    if (env.format !== 'haushaltsbuch-verschluesselt' && !Array.isArray(env.buchungen)) throw new Error('Das ist keine Haushaltsbuch-Datei.');
+    M.env = env; M.name = file.name; M.data = null;
+    await DB.set('datei', { text, name: file.name, geladen: new Date().toISOString() });
+    if (Store.isEncrypted(env)) { M.view = 'home'; zeigeSperre(); }
+    else oeffnen(env);
+  } catch (e) { toast('Datei nicht lesbar: ' + e.message); }
+}
+async function entsperren(pw) {
+  try { const d = await Store.decrypt(M.env, pw); await oeffnen(d); }
+  catch { M.err = 'Falsches Passwort'; zeigeSperre(); }
+}
+async function oeffnen(d) {
+  M.data = d; M.err = '';
+  const s = standVon(M.env); M.maxStand = await DB.get('maxStand');
+  M.warn = standWarnung();
+  if (!M.demo && s && (!M.maxStand || s > M.maxStand)) { await DB.set('maxStand', s); M.maxStand = s; }
+  if (!M.demo) await pendLaden();
+  letzte = Date.now(); render();
+}
+function sperren() { M.data = null; Store.setPassword(null); M.pend = []; zeigeSperre(); }
+
+/* --- Erfassungen auf dem Gerät --- */
+async function pendLaden() {
+  const r = await DB.get('pend'); let L = [];
+  if (r && r.iv && Store.st.dk) { try { L = JSON.parse(new TextDecoder().decode(await Store.aesDec(Store.st.dk, r.iv, r.data))); } catch { toast('Gespeicherte Erfassungen passen nicht zu dieser Datei'); } }
+  else if (Array.isArray(r)) L = r;
+  const inDaten = new Set(M.data.buchungen.filter(b => b.mobilId).map(b => b.mobilId));
+  const vorher = L.length; M.pend = L.filter(p => !inDaten.has(p.mid));
+  if (vorher !== M.pend.length) { await pendSpeichern(); toast(`${vorher - M.pend.length} Erfassung${vorher - M.pend.length === 1 ? ' ist' : 'en sind'} am PC angekommen`); }
+}
+async function pendSpeichern() {
+  if (M.demo) return;
+  const v = Store.st.dk ? await Store.aesEnc(Store.st.dk, new TextEncoder().encode(JSON.stringify(M.pend))) : M.pend;
+  if (!await DB.set('pend', v)) toast('Speichern auf dem Gerät nicht möglich – bitte gleich übertragen');
+}
+const stempel = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; };
+async function uebertragen() {
+  const L = M.pend; if (!L.length) return toast('Nichts zu übertragen');
+  const body = Store.st.dk ? await Store.aesEnc(Store.st.dk, new TextEncoder().encode(JSON.stringify(L))) : { eintraege: L };
+  const text = JSON.stringify({ format: 'haushaltsbuch-eingang', v: 1, erstellt: new Date().toISOString(), anzahl: L.length, ...body });
+  const name = `hhb-eingang_${stempel()}.json`;
+  let ok = false;
+  try {
+    const dl = window.claude?.use ? await window.claude.use('downloads') : null;
+    if (dl) { await dl.save({ filename: name, data: text }); ok = true; }
+    else {
+      const file = new File([text], name, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); ok = true; }
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); ok = true; }
+    }
+  } catch (e) { if (e.name !== 'AbortError') toast('Übertragen nicht möglich: ' + (e.message || e.name)); }
+  if (ok) { const t = new Date().toISOString(); L.forEach(p => { p.uebertragen = t; }); await pendSpeichern(); toast('Datei erstellt – in den Google-Drive-Ordner legen'); render(); }
+}
+
+/* --- Daten inkl. Handy-Erfassungen --- */
+function daten() {
+  const d = M.data;
+  return { ...d, buchungen: d.buchungen.concat(M.pend.map(p => ({ id: 'm_' + p.mid, datum: p.datum, betrag: p.betrag, typ: p.typ, topfId: p.topfId, kategorieId: p.kategorieId, detail: p.detail, zusatz: '', mobilId: p.mid, _pend: p }))) };
+}
+const topfName = (d, id) => Calc.topfById(d, id)?.name || '–';
+const katName = (d, id) => (id && Calc.katById(d, id)?.name) || '';
+function topfInfo(d, t, bal, budget) {
+  const heute = U.todayISO(), cur = U.monthKey(heute), Y = heute.slice(0, 4), s = bal[t.id] || 0;
+  const K = { t, s, st: '', cls: '', em: null, ej: null, nx: null, f: null };
+  if (t.typ === 'verrechnung') { K.st = s < -0.004 ? 'vorgeschossen' : 'ausgeglichen'; K.cls = s < -0.004 ? 'warn' : ''; return K; }
+  if (t.typ === 'schuld') { try { const S = Calc.schuldInfo(d, t, budget); K.st = S.rest > 0.004 ? (S.bis ? `getilgt ${U.fmtMonthShort(S.bis)}` : 'keine Rate') : 'getilgt'; } catch { } return K; }
+  if (!budget || t.archiviert) return K;
+  try { K.f = Calc.forecast(d, t.id, `${+Y + 1}-12-31`, null); } catch { return K; }
+  const ends = K.f.points.filter(p => !p.ist), am = mk => { const L = ends.filter(p => p.mk === mk); return L.length ? L[L.length - 1].saldo : null; };
+  K.em = am(cur); K.ej = cur.slice(5) === '12' ? am(`${+Y + 1}-12`) : am(`${Y}-12`); K.ejL = cur.slice(5) === '12' ? `Ende ${+Y + 1}` : `Ende ${Y}`;
+  const start = K.f.points[0]?.saldo ?? s, plus = start < 0 ? ends.find(p => p.saldo >= 0) : null, neg = ends.find(p => p.saldo < 0);
+  if (start < -0.004) { K.st = plus ? `im Minus · Plus ab ${U.MON[+plus.mk.slice(5) - 1]}` : 'im Minus'; K.cls = 'bad'; }
+  else if (neg) { K.st = `reicht nicht ab ${U.MON[+neg.mk.slice(5) - 1]} ${neg.mk.slice(2, 4)}`; K.cls = 'bad'; }
+  else if (K.f.min < 0) { K.st = `knapp im ${U.MON[+K.f.minMk.slice(5) - 1]}`; K.cls = 'warn'; }
+  else K.st = 'auf Kurs';
+  for (let i = 0; i < 25 && !K.nx; i++) { const mk = U.addMonths(cur, i), bm = Calc.budgetForMonth(d, mk, null) || budget;
+    const L = bm.positionen.filter(p => Calc.posKonto(p)?.art === 'topf' && Calc.posKonto(p).id === t.id && (p.intervall || 1) > 1 && !Calc.istVerteilt(p) && Calc.isDue(p, mk));
+    if (L.length) { const p = L.sort((a, c) => c.betrag - a.betrag)[0]; K.nx = { p, mk }; } }
+  K.rang = K.cls === 'bad' ? 0 : K.cls === 'warn' ? 1 : 2;
+  return K;
+}
+
+/* --- Ansichten --- */
+function zeigeSperre() {
+  const s = standVon(M.env), w = M.env ? standWarnung() : null;
+  $m('#app').innerHTML = `<div class="m-start">
+    <div class="m-logo">HB</div>
+    <h1>Haushaltsbuch</h1>
+    ${M.env ? `<div class="m-stand ${w ? w.cls : ''}"><b>${esc(M.name || 'Datei')}</b><br>Stand PC: ${esc(standText(s))}</div>
+      <form data-unlock style="display:flex;flex-direction:column;gap:10px">
+        <input class="m-in" type="password" autocomplete="current-password" placeholder="Passwort" data-pw>
+        <div class="m-err">${esc(M.err || '')}</div>
+        <button class="m-btn pri" type="submit">Entsperren</button>
+      </form>
+      <label class="m-btn ghost m-file">Neuere Datei wählen<input type="file" accept=".json,application/json" data-file></label>`
+    : `<p>Ansicht und Schnellerfassung für unterwegs. Deine Daten bleiben verschlüsselt und werden nur auf diesem Gerät geöffnet.</p>
+      <div class="m-step"><b>1</b><span>Am PC unter <i>Einstellungen → Datei &amp; Sicherheit</i> die Zweitsicherung in einen Google-Drive-Ordner einrichten.</span></div>
+      <div class="m-step"><b>2</b><span>Hier die Datei <b>haushaltsbuch-mobil.json</b> aus diesem Ordner wählen (Auswahl → Google Drive).</span></div>
+      <label class="m-btn pri m-file">Datei wählen<input type="file" accept=".json,application/json" data-file></label>
+      <button class="m-btn ghost" data-demo>Mit Beispieldaten ansehen</button>`}
+  </div>`;
+  const f = $m('[data-file]'); if (f) f.onchange = () => f.files[0] && dateiGewaehlt(f.files[0]);
+  const u = $m('[data-unlock]'); if (u) { const pw = $m('[data-pw]'); setTimeout(() => pw.focus(), 50);
+    u.onsubmit = e => { e.preventDefault(); if (!pw.value) return; $m('.m-err').textContent = 'Entsperre …'; entsperren(pw.value); }; }
+  const dm = $m('[data-demo]'); if (dm) dm.onclick = () => { M.env = { _stand: new Date().toISOString() }; M.name = 'Beispieldaten'; M.demo = true; oeffnen(Demo.create()); };
+}
+/* --- Darstellung: Frontbildschirm (schmal, eine Spalte) oder inneres Display (breit, zwei Spalten) --- */
+const LAYOUT_KEY = 'hhb-m-layout';
+const layoutWahl = () => { try { return localStorage.getItem(LAYOUT_KEY) || 'auto'; } catch { return 'auto'; } };
+const LAYOUT_TXT = { auto: 'Automatisch', schmal: 'Frontbildschirm', breit: 'Inneres Display' };
+const istBreit = () => { const w = layoutWahl(); return w === 'breit' || (w === 'auto' && innerWidth >= 680); };
+function layoutSetzen(w) { try { localStorage.setItem(LAYOUT_KEY, w); } catch { } toast(`Darstellung: ${LAYOUT_TXT[w]}${w === 'auto' ? ` (jetzt ${istBreit() ? 'zweispaltig' : 'einspaltig'})` : ''}`); render(); }
+let letzteBreite = null;
+addEventListener('resize', U.debounce(() => { const b = istBreit(); if (M.data && b !== letzteBreite) render(); }, 150));
+
+function render() {
+  if (!M.data) return zeigeSperre();
+  const d = daten(), nPend = M.pend.filter(p => !p.uebertragen).length, breit = istBreit();
+  letzteBreite = breit; document.body.classList.toggle('m-breit', breit);
+  if (breit && M.view === 'add') M.view = 'list';
+  if (breit && M.view === 'topf') M.view = 'home';
+  const V = { home: vHome, list: vList, add: vAdd, file: vFile, topf: vTopf };
+  const sicher = f => { try { return f(d); } catch (e) { console.error(e); return `<div class="m-card">Fehler in der Ansicht: ${esc(e.message)}</div>`; } };
+  const lw = layoutWahl(), lbtn = `<button class="m-ico" data-layout title="Darstellung: ${LAYOUT_TXT[lw]} – tippen zum Wechseln" aria-label="Darstellung wechseln">${ico(breit ? 'cols' : 'col')}</button>`;
+  if (breit) {
+    const panes = M.view === 'home' ? [vHome, vTopf] : M.view === 'list' ? [vList, vAdd] : [vFile];
+    $m('#app').innerHTML = `<div class="m-wide">
+      <nav class="m-rail">${[['home', 'Übersicht', 'home'], ['list', 'Buchungen', 'list'], ['file', 'Datei', 'file']].map(([v, l, i]) =>
+        `<button class="m-tab ${M.view === v ? 'on' : ''}" data-nav="${v}">${ico(i)}${l}${v === 'list' && nPend ? `<span class="badge">${nPend}</span>` : ''}</button>`).join('')}</nav>
+      <div class="m-wmain">
+        <div class="m-wtop"><b>Haushaltsbuch</b><span class="m-standchip ${M.warn ? M.warn.cls : ''}">Stand PC ${esc(standText(standVon(M.env)))}</span><span class="sp"></span>${lbtn}<button class="m-ico" data-lock aria-label="Sperren">${ico('lock')}</button></div>
+        ${M.warn ? `<div class="m-banner ${M.warn.cls}" style="margin:0 16px 8px">${esc(M.warn.t)}</div>` : ''}${M.demo ? '<div class="m-banner" style="margin:0 16px 8px">Beispieldaten – erfunden, nichts wird gespeichert.</div>' : ''}
+        <div class="m-panes ${panes.length === 1 ? 'eins' : ''}">${panes.map(f => `<section class="m-pane">${sicher(f)}</section>`).join('')}</div>
+      </div></div>`;
+  } else {
+    $m('#app').innerHTML = `<div class="m-app">${sicher(V[M.view])}</div>
+      <nav class="m-nav">${[['home', 'Übersicht', 'home'], ['list', 'Buchungen', 'list'], ['add', 'Erfassen', 'plus'], ['file', 'Datei', 'file']].map(([v, l, i]) =>
+        `<button class="m-tab ${M.view === v || (v === 'home' && M.view === 'topf') ? 'on' : ''}" data-nav="${v}">${ico(i)}${l}${v === 'add' && nPend ? `<span class="badge">${nPend}</span>` : ''}</button>`).join('')}</nav>`;
+    const top = $m('.m-top .sp'); if (top) top.insertAdjacentHTML('afterend', lbtn);
+  }
+  $$m('[data-nav]').forEach(b => b.onclick = () => { M.view = b.dataset.nav; if (!breit) M.topf = null; render(); scrollTo(0, 0); });
+  $$m('[data-layout]').forEach(b => b.onclick = () => { const w = layoutWahl(); layoutSetzen(w === 'auto' ? (breit ? 'schmal' : 'breit') : w === 'schmal' ? 'breit' : 'auto'); });
+  binden(d);
+}
+const kopf = (titel, mitSperre = true) => istBreit() ? `<div class="m-ptitle">${esc(titel)}</div>`
+  : `<div class="m-top">${M.view === 'topf' ? `<button class="m-ico" data-back aria-label="Zurück">${ico('back')}</button>` : ''}<h2>${esc(titel)}</h2><span class="sp"></span>${mitSperre ? `<button class="m-ico" data-lock aria-label="Sperren">${ico('lock')}</button>` : ''}</div>`;
+const banner = () => { if (istBreit()) return ''; const w = M.warn; return `${w ? `<div class="m-banner ${w.cls}">${esc(w.t)}</div>` : ''}${M.demo ? '<div class="m-banner">Beispieldaten – erfunden, nichts wird gespeichert.</div>' : ''}`; };
+function vHome(d) {
+  const heute = U.todayISO(), cur = U.monthKey(heute), bal = Calc.balances(d, heute), budget = Calc.activeBudget(d, heute);
+  const mon = d.buchungen.filter(b => U.monthKey(b.datum) === cur && b.datum <= heute);
+  const aus = U.sum(mon.filter(b => b.typ === 'ausgabe'), b => -b.betrag), ein = U.sum(mon.filter(b => b.typ === 'einlage' && b.detail !== 'Anfangssaldo'), b => +b.betrag);
+  const T = d.toepfe.filter(t => !t.archiviert).map(t => topfInfo(d, t, bal, budget)).sort((a, b) => (a.rang ?? 2) - (b.rang ?? 2) || d.toepfe.indexOf(a.t) - d.toepfe.indexOf(b.t));
+  let H = []; try { const st = d.hinweise || {}; H = Calc.hints(d, {}).filter(h => (h.sev === 'bad' || h.sev === 'warn') && !(st[h.key] && (st[h.key].art === 'ok' || (st[h.key].art === 'spaeter' && st[h.key].bis > heute)))); } catch { }
+  return kopf('Übersicht') + banner() + `
+    <div class="m-card m-hero"><div class="l">${esc(d.settings?.kontoName || 'Konto')} · Stand PC ${esc(standText(standVon(M.env)).split(' (')[0])}</div>
+      <div class="v num ${Calc.kontostand(d) < 0 ? 'neg' : ''}">CHF ${U.fmt(Calc.kontostand(d), 2)}</div>
+      <div class="row"><span>${U.MONATE[+cur.slice(5) - 1]}: Ausgaben <b class="num">${U.fmt(aus, 0)}</b></span><span>Einlagen <b class="num">${U.fmt(ein, 0)}</b></span>${M.pend.length ? `<span>inkl. ${M.pend.length} vom Handy</span>` : ''}</div></div>
+    ${H.length ? `<details class="m-card" style="padding:12px 16px"><summary style="font-weight:600;cursor:pointer">${H.length} Hinweis${H.length === 1 ? '' : 'e'} zur Prüfung am PC</summary>
+      ${H.slice(0, 8).map(h => `<div class="small" style="margin-top:8px"><b>${esc(h.titel)}</b>${h.text ? `<br><span class="muted">${esc(String(h.text).slice(0, 160))}</span>` : ''}</div>`).join('')}</details>` : ''}
+    <div class="m-h">Töpfe<span class="sp"></span><span class="faint">nach Dringlichkeit</span></div>
+    ${(() => { M.topfAuto = T[0]?.t.id || null; return ''; })()}
+    <div class="m-pots">${T.map(K => `<button class="m-pot ${istBreit() && K.t.id === (M.topf || M.topfAuto) ? 'on' : ''}" data-topf="${esc(K.t.id)}"><span class="dot" style="background:${esc(K.t.farbe || '#999')}"></span>
+      <span class="n">${esc(K.t.name)}</span><span class="s num ${K.s < -0.004 && K.t.typ !== 'schuld' ? 'neg' : ''}">${U.fmt(K.s, 0)}</span>
+      <span class="st ${K.cls}">${esc(K.st || '')}</span><span class="p num">${K.em !== null ? `Ende ${U.MON[+cur.slice(5) - 1]} ≈ ${U.fmt(K.em, 0)}` : ''}</span></button>`).join('')}</div>`;
+}
+function bkZeilen(d, L) {
+  if (!L.length) return '<div class="m-list"><div class="m-empty">Keine Buchungen</div></div>';
+  let out = '', tag = null, buf = [];
+  const flush = () => { if (buf.length) out += `<div class="m-day">${esc(tagText(tag))}</div><div class="m-list">${buf.join('')}</div>`; buf = []; };
+  L.forEach(b => {
+    if (b.datum !== tag) { flush(); tag = b.datum; }
+    const t = Calc.topfById(d, b.topfId), p = b._pend;
+    buf.push(`<div class="m-bk ${p ? 'pend' : ''}"><span class="t">${esc(b.detail || katName(d, b.kategorieId) || (b.typ === 'einlage' ? 'Einlage' : '–'))}</span>
+      <span class="a num ${b.betrag < 0 ? '' : 'pos'}">${b.betrag > 0 ? '+' : ''}${U.fmt(b.betrag, 2)}</span>
+      <span class="sub"><i style="background:${esc(t?.farbe || '#999')}"></i>${esc(t?.name || '–')}${katName(d, b.kategorieId) && b.detail ? ' · ' + esc(katName(d, b.kategorieId)) : ''}${p ? ` <span class="tag ${p.uebertragen ? 'ok' : ''}">${p.uebertragen ? 'übertragen' : 'Handy'}</span>` : ''}</span>
+      ${p ? `<button class="del" data-del="${esc(p.mid)}" aria-label="Erfassung löschen">${ico('x')}</button>` : ''}</div>`);
+  });
+  flush(); return out;
+}
+function tagText(iso) { const h = U.todayISO(); if (iso === h) return 'Heute'; const g = new Date(); g.setDate(g.getDate() - 1); if (iso === U.iso(g)) return 'Gestern'; const d = U.parseISO(iso); return d.toLocaleDateString('de-CH', { weekday: 'short', day: '2-digit', month: 'long', year: iso.slice(0, 4) === h.slice(0, 4) ? undefined : 'numeric' }); }
+function vList(d) {
+  const q = U.norm(M.q || '');
+  let L = d.buchungen.filter(b => b.typ !== 'umbuchung' || true).filter(b => !M.ftopf || b.topfId === M.ftopf);
+  if (q) L = L.filter(b => U.norm(`${b.detail || ''} ${katName(d, b.kategorieId)} ${topfName(d, b.topfId)} ${U.fmt(Math.abs(b.betrag), 2)}`).includes(q));
+  L = L.sort((a, b) => a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : (b._pend ? 1 : 0) - (a._pend ? 1 : 0)).slice(0, 150);
+  const T = d.toepfe.filter(t => !t.archiviert);
+  return kopf('Buchungen') + banner() + `
+    <div class="m-search"><input class="m-in" type="search" placeholder="Suchen: Text, Kategorie, Betrag" value="${esc(M.q || '')}" data-q></div>
+    <div class="m-chips"><button class="m-chip ${!M.ftopf ? 'on' : ''}" data-ft="">Alle</button>${T.map(t => `<button class="m-chip ${M.ftopf === t.id ? 'on' : ''}" data-ft="${esc(t.id)}"><i style="background:${esc(t.farbe || '#999')}"></i>${esc(t.name)}</button>`).join('')}</div>
+    ${bkZeilen(d, L)}${L.length === 150 ? '<p class="small muted" style="text-align:center">Die neuesten 150 – Suche verfeinern für ältere.</p>' : ''}`;
+}
+function vorschlaege(d) {
+  const m = new Map();
+  d.buchungen.filter(b => b.typ === 'ausgabe' || b.typ === 'einlage').sort((a, b) => a.datum < b.datum ? 1 : -1).slice(0, 600).forEach(b => {
+    const k = U.norm(b.detail || ''); if (!k) return; const e = m.get(k) || m.set(k, { detail: b.detail, n: 0, b }).get(k); e.n++; });
+  return [...m.values()];
+}
+function vAdd(d) {
+  const T = d.toepfe.filter(t => !t.archiviert && t.typ !== 'schuld');
+  const haeuf = new Map(); d.buchungen.slice(-400).forEach(b => haeuf.set(b.topfId, (haeuf.get(b.topfId) || 0) + 1));
+  const TS = T.slice().sort((a, b) => (haeuf.get(b.id) || 0) - (haeuf.get(a.id) || 0));
+  const K = d.kategorien.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const F = M.form || (M.form = { datum: U.todayISO(), betrag: '', detail: '', topfId: TS[0]?.id || '', kategorieId: '' });
+  const offen = M.pend.slice().sort((a, b) => a.datum < b.datum ? 1 : -1);
+  return kopf('Erfassen') + `
+    <div class="m-card">
+      <div class="m-seg"><button class="${M.typ === 'ausgabe' ? 'on' : ''}" data-typ="ausgabe">Ausgabe</button><button class="${M.typ === 'einlage' ? 'on' : ''}" data-typ="einlage">Einlage</button></div>
+      <div class="m-amt"><span>CHF</span><input inputmode="decimal" placeholder="0.00" value="${esc(F.betrag)}" data-f="betrag" autocomplete="off"></div>
+      <label class="m-f"><span>Text</span><input class="m-in" data-f="detail" value="${esc(F.detail)}" placeholder="z. B. Migros, Tankstelle" autocomplete="off"></label>
+      <div class="m-sugg" data-sugg></div>
+      <div class="m-2"><label class="m-f"><span>Topf</span><select class="m-in" data-f="topfId">${TS.map(t => `<option value="${esc(t.id)}" ${F.topfId === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+        <label class="m-f"><span>Datum</span><input class="m-in" type="date" data-f="datum" value="${esc(F.datum)}"></label></div>
+      <label class="m-f"><span>Kategorie</span><select class="m-in" data-f="kategorieId"><option value="">– keine –</option>${K.map(k => `<option value="${esc(k.id)}" ${F.kategorieId === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select></label>
+      <div class="m-err" data-err></div>
+      <button class="m-btn pri" style="width:100%" data-save>Erfassen</button>
+    </div>
+    <div class="m-h">Auf diesem Handy erfasst<span class="sp"></span>${offen.length ? `<button class="m-btn sm pri" data-tx>An PC übertragen</button>` : ''}</div>
+    ${offen.length ? bkZeilen(d, offen.map(p => ({ id: 'm_' + p.mid, datum: p.datum, betrag: p.betrag, typ: p.typ, topfId: p.topfId, kategorieId: p.kategorieId, detail: p.detail, _pend: p })))
+      + `<p class="small muted" style="margin:10px 4px">Übertragen erstellt eine verschlüsselte Datei. Lege sie in den Google-Drive-Ordner der Zweitsicherung – der PC übernimmt sie beim nächsten Öffnen. Die Einträge bleiben hier sichtbar, bis sie in der Handy-Datei vom PC enthalten sind.</p>`
+      : '<div class="m-list"><div class="m-empty">Noch nichts erfasst.</div></div>'}`;
+}
+function vFile(d) {
+  const w = M.warn, n = M.pend.length, nu = M.pend.filter(p => !p.uebertragen).length;
+  return kopf('Datei') + `
+    <div class="m-card"><div class="small muted">Geöffnete Datei</div><div style="font-weight:600;margin:2px 0 6px">${esc(M.name)}</div>
+      <div class="m-stand ${w ? w.cls : ''}">Stand PC: ${esc(standText(standVon(M.env)))}${w ? `<br>${esc(w.t)}` : ''}</div>
+      <label class="m-btn m-file" style="width:100%;margin-top:10px">Neuere Datei laden<input type="file" accept=".json,application/json" data-file></label></div>
+    <div class="m-card"><div style="font-weight:600">Handy-Erfassungen</div>
+      <p class="small muted" style="margin:4px 0 10px">${n ? `${n} auf diesem Gerät, davon ${nu} noch nicht übertragen.` : 'Keine offenen Erfassungen.'}</p>
+      ${n ? '<button class="m-btn pri" style="width:100%" data-tx>An PC übertragen</button>' : ''}</div>
+    <div class="m-card"><div style="font-weight:600">Darstellung</div>
+      <p class="small muted" style="margin:4px 0 10px">Automatisch: zugeklappt (Frontbildschirm) eine Spalte, aufgeklappt (inneres Display) zwei Spalten nebeneinander.</p>
+      <div class="m-seg m-seg3">${['auto', 'schmal', 'breit'].map(w => `<button class="${layoutWahl() === w ? 'on' : ''}" data-lw="${w}">${LAYOUT_TXT[w]}</button>`).join('')}</div></div>
+    <div class="m-card"><div style="font-weight:600">Sicherheit</div>
+      <p class="small muted" style="margin:4px 0 10px">Entschlüsselt wird nur auf diesem Gerät. Gesperrt wird automatisch nach 5 Minuten ohne Aktivität oder wenn die App länger im Hintergrund ist.</p>
+      <button class="m-btn" style="width:100%" data-lock>${ico('lock')}Jetzt sperren</button>
+      <button class="m-btn ghost" style="width:100%;margin-top:6px;color:var(--neg)" data-wipe>Daten auf diesem Gerät löschen</button></div>`;
+}
+function vTopf(d) {
+  const t = Calc.topfById(d, M.topf || (istBreit() ? M.topfAuto : null)); if (!t) { if (istBreit()) return '<div class="m-empty">Topf wählen</div>'; M.view = 'home'; return vHome(d); }
+  const heute = U.todayISO(), cur = U.monthKey(heute), K = topfInfo(d, t, Calc.balances(d, heute), Calc.activeBudget(d, heute));
+  const past = []; for (let i = 11; i >= 1; i--) past.push(U.addMonths(cur, -i));
+  const pv = Calc.monthEndSeries(d, [t.id], past).concat([K.s]);
+  const fut = K.f ? [1, 2, 3, 4, 5, 6].map(i => { const mk = U.addMonths(cur, i), L = K.f.points.filter(p => p.mk === mk && !p.ist); return L.length ? L[L.length - 1].saldo : null; }).filter(v => v !== null) : [];
+  const all = pv.concat(fut), mn = Math.min(0, ...all), mx = Math.max(1, ...all), W = 300, Hh = 70, n = all.length;
+  const x = i => i / (n - 1 || 1) * W, y = v => Hh - 4 - (v - mn) / (mx - mn || 1) * (Hh - 8);
+  const pp = pv.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' '), fp = [pv[pv.length - 1], ...fut].map((v, i) => `${x(pv.length - 1 + i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const L = d.buchungen.filter(b => b.topfId === t.id).sort((a, b) => a.datum < b.datum ? 1 : -1).slice(0, 40);
+  return kopf(t.name) + banner() + `
+    <div class="m-card m-hero"><div class="l">Saldo${K.st ? ` · <span class="${K.cls === 'bad' ? 'neg' : ''}">${esc(K.st)}</span>` : ''}</div>
+      <div class="v num ${K.s < -0.004 && t.typ !== 'schuld' ? 'neg' : ''}">CHF ${U.fmt(K.s, 2)}</div>
+      <svg class="m-spark" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none">${mn < 0 ? `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--neg)" opacity=".35" vector-effect="non-scaling-stroke"/>` : ''}
+        <polyline points="${pp}" fill="none" stroke="${esc(t.farbe || '#3e63dd')}" stroke-width="2" vector-effect="non-scaling-stroke"/>${fut.length ? `<polyline points="${fp}" fill="none" stroke="${esc(t.farbe || '#3e63dd')}" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>` : ''}</svg>
+      <div class="m-kv" style="margin-top:10px">
+        ${K.em !== null ? `<div><span>Ende ${U.MON[+cur.slice(5) - 1]} ≈</span><b class="num">${U.fmt(K.em, 0)}</b></div>` : ''}
+        ${K.ej !== null ? `<div><span>${esc(K.ejL)} ≈</span><b class="num ${K.ej < 0 ? 'neg' : ''}">${U.fmt(K.ej, 0)}</b></div>` : ''}
+        ${K.nx ? `<div style="grid-column:1/-1"><span>Nächste grössere Zahlung</span><b>${esc(U.fmtMonthShort(K.nx.mk))} · ${esc(K.nx.p.bezeichnung)} <span class="num">${U.fmt(K.nx.p.betrag, 0)}</span></b></div>` : ''}
+      </div></div>
+    <div class="m-h">Letzte Buchungen</div>${bkZeilen(d, L)}`;
+}
+function binden(d) {
+  $$m('[data-lock]').forEach(b => b.onclick = sperren);
+  const bk = $m('[data-back]'); if (bk) bk.onclick = () => { M.view = 'home'; M.topf = null; render(); };
+  $$m('[data-topf]').forEach(b => b.onclick = () => { M.topf = b.dataset.topf; if (istBreit()) { const sc = $m('.m-pane')?.scrollTop; render(); const p = $m('.m-pane'); if (p) p.scrollTop = sc; $$m('.m-pane')[1]?.scrollTo(0, 0); return; } M.view = 'topf'; render(); scrollTo(0, 0); });
+  const q = $m('[data-q]'); if (q) q.oninput = U.debounce(() => { M.q = q.value; const pos = q.selectionStart; render(); const q2 = $m('[data-q]'); q2.focus(); q2.setSelectionRange(pos, pos); }, 250);
+  $$m('[data-ft]').forEach(b => b.onclick = () => { M.ftopf = b.dataset.ft || null; render(); });
+  $$m('[data-del]').forEach(b => b.onclick = async () => { M.pend = M.pend.filter(p => p.mid !== b.dataset.del); await pendSpeichern(); toast('Erfassung gelöscht'); render(); });
+  $$m('[data-tx]').forEach(b => b.onclick = uebertragen);
+  const f = $m('[data-file]'); if (f) f.onchange = () => f.files[0] && dateiGewaehlt(f.files[0]);
+  const wp = $m('[data-wipe]'); if (wp) wp.onclick = async () => {
+    if (M.pend.some(p => !p.uebertragen) && !wp.dataset.sicher) { wp.dataset.sicher = 1; wp.textContent = 'Nicht übertragene Erfassungen gehen verloren – nochmals tippen'; return; }
+    await DB.set('datei', null); await DB.set('pend', null); await DB.set('maxStand', null); M.env = null; M.name = ''; sperren(); toast('Daten auf diesem Gerät gelöscht'); };
+  // Erfassen
+  $$m('[data-typ]').forEach(b => b.onclick = () => { M.typ = b.dataset.typ; render(); });
+  $$m('[data-lw]').forEach(b => b.onclick = () => layoutSetzen(b.dataset.lw));
+  const F = M.form;
+  $$m('[data-f]').forEach(el => { el.oninput = el.onchange = () => { if (F) F[el.dataset.f] = el.value; if (el.dataset.f === 'detail') sugg(d); }; });
+  if ($m('[data-sugg]')) sugg(d);
+  const sv = $m('[data-save]'); if (sv) sv.onclick = async () => {
+    const err = $m('[data-err]'), betrag = U.parseNum(F.betrag);
+    if (!(betrag > 0)) { err.textContent = 'Betrag eingeben'; return; }
+    if (!F.topfId) { err.textContent = 'Topf wählen'; return; }
+    if (!F.datum) { err.textContent = 'Datum wählen'; return; }
+    const p = { mid: (crypto.randomUUID ? crypto.randomUUID() : U.uid('m')), datum: F.datum, betrag: U.round2(M.typ === 'ausgabe' ? -betrag : betrag), typ: M.typ, topfId: F.topfId, kategorieId: F.kategorieId || null, detail: (F.detail || '').trim(), erfasst: new Date().toISOString() };
+    M.pend.push(p); await pendSpeichern();
+    M.form = { datum: F.datum, betrag: '', detail: '', topfId: F.topfId, kategorieId: '' };
+    toast(`Erfasst: ${p.detail || 'Buchung'} ${U.fmt(Math.abs(p.betrag), 2)}`); render();
+  };
+}
+function sugg(d) {
+  const box = $m('[data-sugg]'); if (!box) return;
+  const q = U.norm(M.form?.detail || ''); if (q.length < 2) { box.innerHTML = ''; return; }
+  const L = vorschlaege(d).filter(v => U.norm(v.detail).includes(q) && U.norm(v.detail) !== q).sort((a, b) => b.n - a.n).slice(0, 4);
+  box.innerHTML = L.map((v, i) => `<button class="m-chip" data-sg="${i}">${esc(v.detail)}</button>`).join('');
+  $$m('[data-sg]', box).forEach(b => b.onclick = () => { const v = L[+b.dataset.sg], F = M.form;
+    F.detail = v.detail; F.topfId = v.b.topfId; F.kategorieId = v.b.kategorieId || ''; if (!F.betrag) F.betrag = U.fmt(Math.abs(v.b.betrag), 2).replace(/'/g, '');
+    M.typ = v.b.betrag < 0 ? 'ausgabe' : 'einlage'; render(); });
+}
+
+/* --- Automatisch sperren --- */
+let letzte = Date.now(), versteckt = 0;
+['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(e => addEventListener(e, () => { letzte = Date.now(); }, { passive: true, capture: true }));
+document.addEventListener('visibilitychange', () => { if (document.hidden) versteckt = Date.now(); else if (versteckt && Date.now() - versteckt > 120000 && M.data && !M.demo) sperren(); });
+setInterval(() => { if (M.data && !M.demo && Date.now() - letzte > 300000) sperren(); }, 20000);
+
+/* --- Start --- */
+(async () => {
+  const c = await DB.get('datei');
+  if (c) { try { M.env = JSON.parse(c.text); M.name = c.name; } catch { } }
+  M.maxStand = await DB.get('maxStand');
+  if (M.env && !Store.isEncrypted(M.env)) return oeffnen(M.env);
+  zeigeSperre();
+})();
+</script>
+<script>
+// Als App installierbar und offline nutzbar – nur auf der eigenen Webadresse (GitHub Pages), nicht in claude.ai
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.ai|claudeusercontent/.test(location.hostname)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -173,6 +173,15 @@ body.m-breit .m-toasts{bottom:24px}
 .m-fpok{display:flex;align-items:center;gap:12px;background:var(--pos-bg);color:var(--pos);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .m-fpok>svg{width:26px;height:26px;flex:none}.m-fpok span{flex:1;color:var(--text);font-weight:600}
 .m-logo{background:none!important;width:64px!important;height:64px!important;border-radius:0!important}
+
+.m-bk{cursor:pointer}.m-bk:active{background:var(--surface-2)}
+.m-bk.loe .t,.m-bk.loe .a{text-decoration:line-through;color:var(--faint)}
+.m-sheet-bg{position:fixed;inset:0;background:rgba(10,14,22,.45);z-index:20;animation:m-in .15s ease}
+.m-sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--surface);border-radius:20px 20px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;box-shadow:0 -8px 30px rgba(0,0,0,.18);animation:m-up .2s ease}
+@keyframes m-up{from{transform:translateY(30px);opacity:0}}
+body.m-breit .m-sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(520px,92vw);border-radius:20px;animation:none}
+.m-sheet-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.m-sheet-h b{font-size:18px}.m-sheet-h .sp{flex:1}
+.m-sheet-f{display:flex;gap:8px;align-items:center;margin-top:6px}.m-sheet-f .sp{flex:1}
 </style>
 </head>
 <body>
@@ -1828,16 +1837,16 @@ async function oeffnen(d) {
   M.warn = standWarnung();
   if (!M.demo && s && (!M.maxStand || s > M.maxStand)) { await DB.set('maxStand', s); M.maxStand = s; }
   if (!M.demo) await pendLaden();
-  letzte = Date.now(); render();
+  letzte = Date.now(); M.edit = null; guardPush(); render();
 }
-function sperren() { M.data = null; Store.setPassword(null); M.pend = []; zeigeSperre(); }
+function sperren() { M.edit = null; M.data = null; Store.setPassword(null); M.pend = []; zeigeSperre(); }
 
 /* --- Erfassungen auf dem Gerät --- */
 async function pendLaden() {
   const r = await DB.get('pend'); let L = [];
   if (r && r.iv && Store.st.dk) { try { L = JSON.parse(new TextDecoder().decode(await Store.aesDec(Store.st.dk, r.iv, r.data))); } catch { toast('Gespeicherte Erfassungen passen nicht zu dieser Datei'); } }
   else if (Array.isArray(r)) L = r;
-  const inDaten = new Set(M.data.buchungen.filter(b => b.mobilId).map(b => b.mobilId));
+  const inDaten = new Set(M.data.buchungen.filter(b => b.mobilId).map(b => b.mobilId).concat(M.data.mobilErledigt || []));
   const vorher = L.length; M.pend = L.filter(p => !inDaten.has(p.mid));
   if (vorher !== M.pend.length) { await pendSpeichern(); toast(`${vorher - M.pend.length} Erfassung${vorher - M.pend.length === 1 ? ' ist' : 'en sind'} am PC angekommen`); }
 }
@@ -1849,26 +1858,37 @@ async function pendSpeichern() {
 const stempel = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; };
 async function uebertragen() {
   const L = M.pend; if (!L.length) return toast('Nichts zu übertragen');
-  const body = Store.st.dk ? await Store.aesEnc(Store.st.dk, new TextEncoder().encode(JSON.stringify(L))) : { eintraege: L };
-  const text = JSON.stringify({ format: 'haushaltsbuch-eingang', v: 1, erstellt: new Date().toISOString(), anzahl: L.length, ...body });
-  const name = `hhb-eingang_${stempel()}.json`;
+  // Neue Buchungen → «hhb-eingang_…», Änderungen/Löschungen → «hhb-korrektur_…» (ältere PC-Versionen ignorieren diese Datei)
+  const datei = async (art, arr) => {
+    const body = Store.st.dk ? await Store.aesEnc(Store.st.dk, new TextEncoder().encode(JSON.stringify(arr))) : { eintraege: arr };
+    const text = JSON.stringify({ format: 'haushaltsbuch-' + art, v: 1, erstellt: new Date().toISOString(), anzahl: arr.length, ...body });
+    return new File([text], `hhb-${art}_${stempel()}.json`, { type: 'application/json' });
+  };
+  const N = L.filter(p => !p.art), A = L.filter(p => p.art), F = [];
+  if (N.length) F.push(await datei('eingang', N));
+  if (A.length) F.push(await datei('korrektur', A));
   let ok = false;
   try {
     const dl = window.claude?.use ? await window.claude.use('downloads') : null;
-    if (dl) { await dl.save({ filename: name, data: text }); ok = true; }
-    else {
-      const file = new File([text], name, { type: 'application/json' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); ok = true; }
-      else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); ok = true; }
-    }
+    if (dl) { for (const f of F) await dl.save({ filename: f.name, data: await f.text() }); ok = true; }
+    else if (navigator.canShare && navigator.canShare({ files: F })) { await navigator.share({ files: F, title: F.map(f => f.name).join(', ') }); ok = true; }
+    else { for (const f of F) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); } ok = true; }
   } catch (e) { if (e.name !== 'AbortError') toast('Übertragen nicht möglich: ' + (e.message || e.name)); }
-  if (ok) { const t = new Date().toISOString(); L.forEach(p => { p.uebertragen = t; }); await pendSpeichern(); toast('Datei erstellt – in den Google-Drive-Ordner legen'); render(); }
+  if (ok) { const t = new Date().toISOString(); L.forEach(p => { p.uebertragen = t; }); await pendSpeichern(); toast(`${F.length === 1 ? 'Datei' : F.length + ' Dateien'} erstellt – in den Google-Drive-Ordner legen`); render(); }
 }
 
 /* --- Daten inkl. Handy-Erfassungen --- */
+const FELDER = ['datum', 'betrag', 'typ', 'topfId', 'kategorieId', 'detail'];
+const aenderungen = () => M.pend.filter(p => p.art);
 function daten() {
-  const d = M.data;
-  return { ...d, buchungen: d.buchungen.concat(M.pend.map(p => ({ id: 'm_' + p.mid, datum: p.datum, betrag: p.betrag, typ: p.typ, topfId: p.topfId, kategorieId: p.kategorieId, detail: p.detail, zusatz: '', mobilId: p.mid, _pend: p }))) };
+  const d = M.data, A = aenderungen();
+  let B = d.buchungen.concat(M.pend.filter(p => !p.art).map(p => ({ id: 'm_' + p.mid, datum: p.datum, betrag: p.betrag, typ: p.typ, topfId: p.topfId, kategorieId: p.kategorieId, detail: p.detail, zusatz: '', mobilId: p.mid, _pend: p })));
+  if (A.length) {
+    const trifft = (b, a) => (a.ref && b.id === a.ref) || (a.refMobil && b.mobilId === a.refMobil);
+    B = B.filter(b => !A.some(a => a.art === 'loeschen' && trifft(b, a)))
+      .map(b => { const a = A.find(x => x.art === 'aendern' && trifft(b, x)); return a ? { ...b, ...a.neu, _aend: a } : b; });
+  }
+  return { ...d, buchungen: B };
 }
 const topfName = (d, id) => Calc.topfById(d, id)?.name || '–';
 const katName = (d, id) => (id && Calc.katById(d, id)?.name) || '';
@@ -2006,9 +2026,10 @@ function render() {
         `<button class="m-tab ${M.view === v || (v === 'home' && M.view === 'topf') ? 'on' : ''}" data-nav="${v}">${ico(i)}${l}${v === 'add' && nPend ? `<span class="badge">${nPend}</span>` : ''}</button>`).join('')}</nav>`;
     const top = $m('.m-top .sp'); if (top) top.insertAdjacentHTML('afterend', lbtn);
   }
+  if (M.edit) $m('#app').insertAdjacentHTML('beforeend', sheetHtml(d));
   $$m('[data-nav]').forEach(b => b.onclick = () => { M.view = b.dataset.nav; if (!breit) M.topf = null; render(); scrollTo(0, 0); });
   $$m('[data-layout]').forEach(b => b.onclick = () => { const w = layoutWahl(); layoutSetzen(w === 'auto' ? (breit ? 'schmal' : 'breit') : w === 'schmal' ? 'breit' : 'auto'); });
-  binden(d);
+  binden(d); sheetBinden();
 }
 const kopf = (titel, mitSperre = true) => istBreit() ? `<div class="m-ptitle">${esc(titel)}</div>`
   : `<div class="m-top">${M.view === 'topf' ? `<button class="m-ico" data-back aria-label="Zurück">${ico('back')}</button>` : ''}<h2>${esc(titel)}</h2><span class="sp"></span>${mitSperre ? `<button class="m-ico" data-lock aria-label="Sperren">${ico('lock')}</button>` : ''}</div>`;
@@ -2030,17 +2051,90 @@ function vHome(d) {
       <span class="n">${esc(K.t.name)}</span><span class="s num ${K.s < -0.004 && K.t.typ !== 'schuld' ? 'neg' : ''}">${U.fmt(K.s, 0)}</span>
       <span class="st ${K.cls}">${esc(K.st || '')}</span><span class="p num">${K.em !== null ? `Ende ${U.MON[+cur.slice(5) - 1]} ≈ ${U.fmt(K.em, 0)}` : ''}</span></button>`).join('')}</div>`;
 }
+/* --- Buchung ändern / löschen ---
+ * Handy-Erfassungen (noch nicht übertragen) werden direkt geändert. Buchungen vom PC (und bereits übertragene)
+ * erhalten einen Änderungsauftrag (art 'aendern' / 'loeschen'), den der PC beim Übernehmen anwendet. */
+function bkFinden(id) {
+  if (id.startsWith('m_')) { const p = M.pend.find(x => !x.art && x.mid === id.slice(2)); if (p) return { b: { id, ...Object.fromEntries(FELDER.map(f => [f, p[f]])), mobilId: p.mid }, p }; }
+  const b0 = M.data.buchungen.find(x => x.id === id); if (!b0) return null;
+  const a = aenderungen().find(x => x.art === 'aendern' && x.ref === id);
+  return { b: { ...b0, ...(a ? a.neu : {}) }, orig: b0 };
+}
+function bearbeitbar(b) { return (b.typ === 'ausgabe' || b.typ === 'einlage') && !b.linkId && !b.vorschussId && b.detail !== 'Anfangssaldo'; }
+function sheetHtml(d) {
+  const E = M.edit; if (!E) return '';
+  const b = E.b, ok = bearbeitbar(b), T = d.toepfe.filter(t => !t.archiviert || t.id === b.topfId), K = d.kategorien.slice().sort((x, y) => x.name.localeCompare(y.name));
+  const typ = E.typ || b.typ, betr = E.betrag ?? U.fmt(Math.abs(b.betrag), 2).replace(/'/g, '');
+  return `<div class="m-sheet-bg" data-sclose></div><div class="m-sheet" role="dialog" aria-label="Buchung bearbeiten">
+    <div class="m-sheet-h"><b>${ok ? 'Buchung bearbeiten' : 'Buchung'}</b><span class="sp"></span><button class="m-ico" data-sclose aria-label="Schliessen">${ico('x')}</button></div>
+    ${E.p ? `<p class="small muted" style="margin:-4px 0 10px">${E.p.uebertragen ? 'Bereits an den PC übertragen – die Änderung wird als Korrektur nachgeschickt.' : 'Auf diesem Handy erfasst, noch nicht übertragen.'}</p>`
+      : `<p class="small muted" style="margin:-4px 0 10px">Buchung vom PC – die Änderung wird beim nächsten Übertragen am PC übernommen.</p>`}
+    ${ok ? `<div class="m-seg"><button class="${typ === 'ausgabe' ? 'on' : ''}" data-styp="ausgabe">Ausgabe</button><button class="${typ === 'einlage' ? 'on' : ''}" data-styp="einlage">Einlage</button></div>
+      <div class="m-amt"><span>CHF</span><input inputmode="decimal" value="${esc(betr)}" data-sf="betrag" autocomplete="off"></div>
+      <label class="m-f"><span>Text</span><input class="m-in" data-sf="detail" value="${esc(E.detail ?? b.detail ?? '')}" autocomplete="off"></label>
+      <div class="m-2"><label class="m-f"><span>Topf</span><select class="m-in" data-sf="topfId">${T.map(t => `<option value="${esc(t.id)}" ${(E.topfId ?? b.topfId) === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+        <label class="m-f"><span>Datum</span><input class="m-in" type="date" data-sf="datum" value="${esc(E.datum ?? b.datum)}"></label></div>
+      <label class="m-f"><span>Kategorie</span><select class="m-in" data-sf="kategorieId"><option value="">– keine –</option>${K.map(k => `<option value="${esc(k.id)}" ${(E.kategorieId ?? b.kategorieId ?? '') === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select></label>
+      <div class="m-err" data-serr></div>
+      <div class="m-sheet-f"><button class="m-btn ghost" style="color:var(--neg)" data-sdel>Löschen</button><span class="sp"></span><button class="m-btn" data-sclose>Abbrechen</button><button class="m-btn pri" data-ssave>Speichern</button></div>`
+    : `<div class="m-card" style="box-shadow:none;background:var(--surface-2)"><b>${esc(b.detail || '–')}</b><br><span class="num">${U.fmt(b.betrag, 2)}</span> · ${esc(U.fmtDate(b.datum))} · ${esc(topfName(d, b.topfId))}</div>
+      <p class="small muted">Umbuchungen, Vorschüsse und verknüpfte Buchungen bitte am PC ändern.</p>
+      <div class="m-sheet-f"><span class="sp"></span><button class="m-btn" data-sclose>Schliessen</button></div>`}
+  </div>`;
+}
+function bkOeffnen(id) { const r = bkFinden(id); if (!r) return; M.edit = { ...r }; guardPush(); render(); setTimeout(() => $m('[data-sf=betrag]')?.blur(), 0); }
+async function bkSpeichern(loeschen = false) {
+  const E = M.edit, el = n => $m(`[data-sf=${n}]`), err = $m('[data-serr]');
+  let neu = null;
+  if (!loeschen) {
+    const betrag = U.parseNum(el('betrag').value), typ = E.typ || E.b.typ;
+    if (!(betrag > 0)) { err.textContent = 'Betrag eingeben'; return; }
+    if (!el('datum').value) { err.textContent = 'Datum wählen'; return; }
+    neu = { datum: el('datum').value, betrag: U.round2(typ === 'ausgabe' ? -betrag : betrag), typ, topfId: el('topfId').value, kategorieId: el('kategorieId').value || null, detail: el('detail').value.trim() };
+  }
+  if (E.p && !E.p.uebertragen) {                              // Handy-Erfassung direkt ändern
+    if (loeschen) M.pend = M.pend.filter(x => x !== E.p); else Object.assign(E.p, neu);
+  } else {
+    const ref = E.p ? null : E.b.id, refMobil = E.p ? E.p.mid : null;
+    const alt = E.orig ? Object.fromEntries(FELDER.map(f => [f, E.orig[f] ?? null])) : Object.fromEntries(FELDER.map(f => [f, E.p[f] ?? null]));
+    M.pend = M.pend.filter(x => !(x.art && ((ref && x.ref === ref) || (refMobil && x.refMobil === refMobil))));
+    const gleich = neu && FELDER.every(f => (neu[f] ?? null) === (alt[f] ?? null));
+    if (!gleich) M.pend.push({ mid: crypto.randomUUID ? crypto.randomUUID() : U.uid('m'), art: loeschen ? 'loeschen' : 'aendern', ref, refMobil, alt, ...(neu ? { neu } : {}), erfasst: new Date().toISOString() });
+  }
+  await pendSpeichern(); M.edit = null;
+  toast(loeschen ? 'Gelöscht – wird beim Übertragen am PC entfernt' : 'Gespeichert'); render();
+}
+function sheetBinden() {
+  if (!M.edit) return;
+  $$m('[data-sclose]').forEach(x => x.onclick = () => { M.edit = null; render(); });
+  $$m('[data-sf]').forEach(x => x.oninput = x.onchange = () => { M.edit[x.dataset.sf] = x.value; });
+  $$m('[data-styp]').forEach(x => x.onclick = () => { M.edit.typ = x.dataset.styp; render(); });
+  const sv = $m('[data-ssave]'); if (sv) sv.onclick = () => bkSpeichern(false);
+  const dl = $m('[data-sdel]'); if (dl) dl.onclick = () => { if (!dl.dataset.sicher) { dl.dataset.sicher = 1; dl.textContent = 'Wirklich löschen?'; return; } bkSpeichern(true); };
+}
+/* --- Zurück-Geste: innerhalb der App zur Übersicht, dort bleiben (nicht zur Dateiauswahl) --- */
+function guardPush() { try { if (!(history.state && history.state.hb)) history.pushState({ hb: 1 }, ''); } catch { } }
+addEventListener('popstate', () => {
+  if (!M.data) return;
+  if (M.edit) M.edit = null;
+  else if (M.view === 'topf') { M.view = 'home'; M.topf = null; }
+  else if (istBreit() && M.topf) M.topf = null;
+  else if (M.view !== 'home') M.view = 'home';
+  render(); scrollTo(0, 0);
+  guardPush();
+});
+addEventListener('pointerdown', () => { if (M.data) guardPush(); }, { capture: true, passive: true });
 function bkZeilen(d, L) {
   if (!L.length) return '<div class="m-list"><div class="m-empty">Keine Buchungen</div></div>';
   let out = '', tag = null, buf = [];
   const flush = () => { if (buf.length) out += `<div class="m-day">${esc(tagText(tag))}</div><div class="m-list">${buf.join('')}</div>`; buf = []; };
   L.forEach(b => {
     if (b.datum !== tag) { flush(); tag = b.datum; }
-    const t = Calc.topfById(d, b.topfId), p = b._pend;
-    buf.push(`<div class="m-bk ${p ? 'pend' : ''}"><span class="t">${esc(b.detail || katName(d, b.kategorieId) || (b.typ === 'einlage' ? 'Einlage' : '–'))}</span>
+    const t = Calc.topfById(d, b.topfId), p = b._pend, rc = !!b._rec, ae = b._aend || (b._rec?.art === 'aendern' ? b._rec : null), loe = b._rec?.art === 'loeschen';
+    buf.push(`<div class="m-bk ${p || rc ? 'pend' : ''} ${loe ? 'loe' : ''}" data-bk="${esc(b.id)}" role="button" tabindex="0"><span class="t">${esc(b.detail || katName(d, b.kategorieId) || (b.typ === 'einlage' ? 'Einlage' : '–'))}</span>
       <span class="a num ${b.betrag < 0 ? '' : 'pos'}">${b.betrag > 0 ? '+' : ''}${U.fmt(b.betrag, 2)}</span>
-      <span class="sub"><i style="background:${esc(t?.farbe || '#999')}"></i>${esc(t?.name || '–')}${katName(d, b.kategorieId) && b.detail ? ' · ' + esc(katName(d, b.kategorieId)) : ''}${p ? ` <span class="tag ${p.uebertragen ? 'ok' : ''}">${p.uebertragen ? 'übertragen' : 'Handy'}</span>` : ''}</span>
-      ${p ? `<button class="del" data-del="${esc(p.mid)}" aria-label="Erfassung löschen">${ico('x')}</button>` : ''}</div>`);
+      <span class="sub"><i style="background:${esc(t?.farbe || '#999')}"></i>${esc(t?.name || '–')}${katName(d, b.kategorieId) && b.detail ? ' · ' + esc(katName(d, b.kategorieId)) : ''}${p ? ` <span class="tag ${p.uebertragen ? 'ok' : ''}">${p.uebertragen ? 'übertragen' : 'Handy'}</span>` : ''}${ae ? ` <span class="tag ${ae.uebertragen ? 'ok' : ''}">geändert${ae.uebertragen ? ' · übertragen' : ''}</span>` : ''}${loe ? ` <span class="tag ${b._rec.uebertragen ? 'ok' : ''}">wird gelöscht${b._rec.uebertragen ? ' · übertragen' : ''}</span>` : ''}</span>
+      ${p || b._rec ? `<button class="del" data-del="${esc((p || b._rec).mid)}" aria-label="${p ? 'Erfassung löschen' : 'Änderung verwerfen'}">${ico('x')}</button>` : ''}</div>`);
   });
   flush(); return out;
 }
@@ -2068,7 +2162,7 @@ function vAdd(d) {
   const TS = T.slice().sort((a, b) => (haeuf.get(b.id) || 0) - (haeuf.get(a.id) || 0));
   const K = d.kategorien.slice().sort((a, b) => a.name.localeCompare(b.name));
   const F = M.form || (M.form = { datum: U.todayISO(), betrag: '', detail: '', topfId: TS[0]?.id || '', kategorieId: '' });
-  const offen = M.pend.slice().sort((a, b) => a.datum < b.datum ? 1 : -1);
+  const offen = M.pend.slice().sort((a, b) => ((a.neu || a.alt || a).datum < (b.neu || b.alt || b).datum ? 1 : -1));
   return kopf('Erfassen') + `
     <div class="m-card">
       <div class="m-seg"><button class="${M.typ === 'ausgabe' ? 'on' : ''}" data-typ="ausgabe">Ausgabe</button><button class="${M.typ === 'einlage' ? 'on' : ''}" data-typ="einlage">Einlage</button></div>
@@ -2082,7 +2176,7 @@ function vAdd(d) {
       <button class="m-btn pri" style="width:100%" data-save>Erfassen</button>
     </div>
     <div class="m-h">Auf diesem Handy erfasst<span class="sp"></span>${offen.length ? `<button class="m-btn sm pri" data-tx>An PC übertragen</button>` : ''}</div>
-    ${offen.length ? bkZeilen(d, offen.map(p => ({ id: 'm_' + p.mid, datum: p.datum, betrag: p.betrag, typ: p.typ, topfId: p.topfId, kategorieId: p.kategorieId, detail: p.detail, _pend: p })))
+    ${offen.length ? bkZeilen(d, offen.map(p => p.art ? ({ id: p.ref || ('m_' + p.refMobil), ...(p.neu || p.alt), _rec: p }) : ({ id: 'm_' + p.mid, datum: p.datum, betrag: p.betrag, typ: p.typ, topfId: p.topfId, kategorieId: p.kategorieId, detail: p.detail, _pend: p })))
       + `<p class="small muted" style="margin:10px 4px">Übertragen erstellt eine verschlüsselte Datei. Lege sie in den Google-Drive-Ordner der Zweitsicherung – der PC übernimmt sie beim nächsten Öffnen. Die Einträge bleiben hier sichtbar, bis sie in der Handy-Datei vom PC enthalten sind.</p>`
       : '<div class="m-list"><div class="m-empty">Noch nichts erfasst.</div></div>'}`;
 }
@@ -2141,6 +2235,7 @@ function binden(d) {
   $$m('[data-topf]').forEach(b => b.onclick = () => { M.topf = istBreit() && M.topf === b.dataset.topf ? null : b.dataset.topf; if (istBreit()) { const sc = $m('.m-pane')?.scrollTop; render(); const p = $m('.m-pane'); if (p) p.scrollTop = sc; $$m('.m-pane')[1]?.scrollTo(0, 0); return; } M.view = 'topf'; render(); scrollTo(0, 0); });
   const q = $m('[data-q]'); if (q) q.oninput = U.debounce(() => { M.q = q.value; const pos = q.selectionStart; render(); const q2 = $m('[data-q]'); q2.focus(); q2.setSelectionRange(pos, pos); }, 250);
   $$m('[data-ft]').forEach(b => b.onclick = () => { M.ftopf = b.dataset.ft || null; render(); });
+  $$m('[data-bk]').forEach(r => r.onclick = e => { if (e.target.closest('[data-del]')) return; bkOeffnen(r.dataset.bk); });
   $$m('[data-del]').forEach(b => b.onclick = async () => { M.pend = M.pend.filter(p => p.mid !== b.dataset.del); await pendSpeichern(); toast('Erfassung gelöscht'); render(); });
   $$m('[data-tx]').forEach(b => b.onclick = uebertragen);
   const f = $m('[data-file]'); if (f) f.onchange = () => f.files[0] && dateiGewaehlt(f.files[0]);
